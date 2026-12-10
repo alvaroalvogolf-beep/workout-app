@@ -573,6 +573,7 @@
     .log-controls .phase-select{padding-left:8px;padding-right:20px;background-position:right 6px center;}
     .log-controls .date-input{padding:11px 5px;}
   }
+.prog-min{font-weight:500;color:var(--muted);font-size:.86em;}.prog-ss{font-size:.8em;font-weight:700;color:var(--steel);letter-spacing:.02em;}
 </style>
 </head>
 <body>
@@ -1093,7 +1094,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var isExtra=!!item._extra;var base=item.name;var ex=(s&&s.swaps&&s.swaps[base])||base;var swapped=(ex!==base);var target=item.sets||0;var sets=byEx[ex]||[];var done=sets.length;
         var last=lastTopBefore(ex,state.logDate);
         var best=bestWeight(ex);
-        var lastStr=last?('last '+N(last.weight)+state.config.unit+'&times;'+last.reps+' &middot; 1RM~'+N(est1rm(last.weight,last.reps))):'no history';
+        var lastStr=last?('last '+N(last.weight)+state.config.unit+'&times;'+last.reps):'no history';
         var progDone=target>0&&done>=target;
         doneFlags.push(done<=0?0:(progDone?2:1));tSets+=target;dSets+=(target>0?Math.min(done,target):done);
         var progStr=target>0?('<span class="set-progress'+(progDone?' done':'')+'"><b>'+done+' / '+target+'</b> sets</span>'):('<span class="set-progress"><b>'+done+'</b> sets</span>');
@@ -1915,7 +1916,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     adductor:['Legs','Hip Adductor (Machine)',null,null],
     calf:['Legs','Standing Calf Raise (Machine)','Standing Calf Raise (Dumbbell)','Calf Raise (Bodyweight)'],
     crunch:['Core','Cable Crunch','Crunch','Plank'],
-    legRaise:['Core','Hanging Leg Raise','Hanging Leg Raise','Lying Leg Raise']
+    legRaise:['Core','Hanging Leg Raise','Hanging Leg Raise','Lying Leg Raise'],
+    deadlift:['Legs','Deadlift (Barbell)','Romanian Deadlift (Dumbbell)','Single-Leg Glute Bridge'],
+    ohpBB:['Shoulders','Overhead Press (Barbell)','Seated Overhead Press (Dumbbell)','Pike Push-Up'],
+    rowBB:['Back','Bent Over Row (Barbell)','Bent Over One Arm Row (Dumbbell)','Inverted Row'],
+    facePull:['Shoulders','Face Pull (Cable)','Rear Delt Fly (Dumbbell)',null]
   };
   var BLOCKS={
     push:['Push',[['benchP',3],['incP',3],['fly',2],['ohp',3],['lat',3],['triPush',3],['triOver',2]]],
@@ -1936,53 +1941,96 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     arms:['Arms',[['curl',3],['curl2',3],['triPush',3],['skull',3],['triOver',2]]],
     torso:['Torso',[['benchP',3],['incP',2],['row',3],['pulldown',3],['ohp',2],['lat',2],['rear',2]]],
     limbs:['Limbs',[['squat',3],['rdl',3],['legPress',2],['legCurl',2],['curl',3],['triPush',3],['calf',3]]],
-    upPow:['Upper power',[['benchP',4],['row',4],['ohp',3],['pulldown',3],['curl',2],['skull',2]]],
-    loPow:['Lower power',[['squat',4],['rdl',3],['legPress',3],['legCurl',3],['calf',4]]],
+    upPow:['Upper power',[['benchP',4,[4,6]],['row',4,[4,6]],['ohp',3,[6,8]],['pulldown',3,[6,8]],['curl',2],['skull',2]]],
+    loPow:['Lower power',[['squat',4,[4,6]],['rdl',3,[6,8]],['legPress',3],['legCurl',3],['calf',4]]],
     upHyp:['Upper hypertrophy',[['incP',4],['row2',3],['fly',3],['lat',4],['curl',3],['triOver',3]]],
     loHyp:['Lower hypertrophy',[['legPress',4],['hipThrust',3],['legExt',3],['legCurl',3],['calf',4],['crunch',3]]],
     bsh:['Back and shoulders',[['pulldown',4],['row',3],['rear',3],['lat',4],['shrug',3]]],
-    ca:['Chest and arms',[['incP',4],['fly',3],['chestM',3],['curl',3],['triPush',3],['skull',2]]]
+    ca:['Chest and arms',[['incP',4],['fly',3],['chestM',3],['curl',3],['triPush',3],['skull',2]]],
+    fbX:['Full body',[['squat',3],['benchP',3],['row',3],['rdl',2],['ohp',2],['pulldown',2],['lat',2],['curl',2],['triPush',2]]],
+    fbD:['Full body D',[['hipThrust',3],['incP',3],['pulldown',3],['rear',2],['legCurl',2],['triOver',2],['curl',2]]],
+    ant:['Anterior A',[['squat',3],['benchP',3],['legExt',3],['incP',2],['lat',2],['curl',3],['crunch',2]]],
+    post:['Posterior A',[['rdl',3],['pulldown',3],['row',3],['legCurl',3],['rear',2],['triPush',3],['calf',2]]],
+    antB:['Anterior B',[['legPress',3],['incP',3],['ohp',3],['chestM',2],['curl2',2],['legRaise',2]]],
+    postB:['Posterior B',[['hipThrust',3],['row2',3],['pulldown',3],['legCurl',3],['facePull',2],['triOver',3],['calf',3]]],
+    s5A:['5x5 A',[['squat',5,[5,5]],['benchP',5,[5,5]],['rowBB',5,[5,5]]]],
+    s5B:['5x5 B',[['squat',5,[5,5]],['ohpBB',5,[5,5]],['deadlift',2,[5,5]]]],
+    chestTri:['Chest and triceps',[['benchP',4],['incP',3],['fly',3],['triPush',3],['triOver',3]]],
+    backBi:['Back and biceps',[['pulldown',4],['row',3],['row2',3],['rear',2],['curl',3],['curl2',3]]],
+    upC:['Upper C',[['chestM',3],['pulldown',3],['ohp',3],['row',3],['rear',2],['curl2',2],['skull',2]]],
+    loC:['Lower C',[['rdl',3],['legPress',3],['legExt',3],['legCurl',2],['adductor',2],['calf',3],['crunch',2]]],
+    armsCore:['Arms and core',[['curl',3],['triPush',3],['curl2',3],['triOver',3],['crunch',3],['legRaise',3]]]
   };
   var PROGRAMS=[
-    {id:'fb2',name:'Full body, 2 days',n:2,level:'Beginner',desc:'Two full-body sessions a week. The simplest way to train every muscle twice when time is short.',cycle:['fbA','fbB']},
-    {id:'fb3',name:'Full body, 3 days',n:3,level:'Beginner',desc:'Three alternating full-body workouts with a rest day between. Good for building a base and learning the lifts.',cycle:['fbA','fbB','fbC']},
-    {id:'ulf3',name:'Upper / Lower / Full',n:3,level:'Beginner to intermediate',desc:'One upper day, one lower day and one full-body day. Every muscle about twice a week on three days.',cycle:['upA','loA','fbB']},
-    {id:'ppl3',name:'Push / Pull / Legs',n:3,level:'Intermediate',desc:'Classic three-day split: pushing muscles, pulling muscles, then legs. Each muscle once a week.',cycle:['push','pull','legs']},
-    {id:'arn3',name:'Arnold split, 3 days',n:3,level:'Intermediate',desc:'Chest and back, shoulders and arms, legs. The classic Schwarzenegger pairing of opposing muscles. Each muscle once a week.',cycle:['cb','sa','legs']},
-    {id:'ul4',name:'Upper / Lower, 4 days',n:4,level:'Beginner to intermediate',desc:'Two upper and two lower days a week. Every muscle twice, with a balance of volume and recovery.',cycle:['upA','loA','upB','loB']},
-    {id:'pp4',name:'Push / Pull, 4 days',n:4,level:'Intermediate',desc:'Push and pull days twice each, with leg work split across them. Upper-body focus.',cycle:['push','pull','upB','loA']},
-    {id:'tl4',name:'Torso / Limbs, 4 days',n:4,level:'Intermediate',desc:'A torso day and a limbs day, repeated. Chest, back and shoulders together, arms and legs together.',cycle:['torso','limbs','torso','limbs']},
-    {id:'phul4',name:'PHUL, 4 days',n:4,level:'Intermediate',desc:'Power Hypertrophy Upper Lower: a heavy upper and lower day, then a higher-rep upper and lower day.',cycle:['upPow','loPow','upHyp','loHyp']},
-    {id:'ulppl5',name:'ULPPL, 5 days',n:5,level:'Intermediate to advanced',desc:'Upper, Lower, Push, Pull, Legs. Combines an upper/lower start with a push/pull/legs finish. Most muscles about twice a week.',cycle:[['upA','Upper'],['loA','Lower'],'push','pull','legs']},
-    {id:'bro5',name:'Bro split, 5 days',n:5,level:'Intermediate to advanced',desc:'One muscle group per day: chest, back, shoulders, arms, legs. High volume per muscle, once a week.',cycle:['chest','back','shoulders','arms','legs']},
-    {id:'phat5',name:'PHAT, 5 days',n:5,level:'Advanced',desc:'Two power days (upper, lower) followed by three hypertrophy days (back and shoulders, legs, chest and arms).',cycle:['upPow','loPow','bsh','loHyp','ca']},
-    {id:'ppl6',name:'Push / Pull / Legs, 6 days',n:6,level:'Intermediate to advanced',desc:'The PPL split run twice a week. Every muscle twice, with one rest day.',cycle:['push','pull','legs','push','pull','legs']},
-    {id:'arn6',name:'Arnold split, 6 days',n:6,level:'Advanced',desc:'The Arnold split twice a week: chest and back, shoulders and arms, legs, twice. High volume, every muscle twice.',cycle:['cb','sa','legs','cb','sa','legs']},
-    {id:'ulul6',name:'Upper / Lower, 6 days',n:6,level:'Advanced',desc:'Upper and lower days alternating three times a week, with different exercise variations (A and B).',cycle:['upA','loA','upB','loB','fbA','fbB']}
+    {id:'fb2',t:[30,45,60],name:'Full body, 2 days',n:2,level:'Beginner',desc:'Two full-body sessions a week. The simplest way to train every muscle twice when time is short.',cycle:['fbA','fbB']},
+    {id:'fb3',t:[30,45,60],name:'Full body, 3 days',n:3,level:'Beginner',desc:'Three alternating full-body workouts with a rest day between. Good for building a base and learning the lifts.',cycle:['fbA','fbB','fbC']},
+    {id:'ulf3',t:[30,45,60],name:'Upper / Lower / Full',n:3,level:'Beginner to intermediate',desc:'One upper day, one lower day and one full-body day. Every muscle about twice a week on three days.',cycle:['upA','loA','fbB']},
+    {id:'ppl3',t:[45,60],name:'Push / Pull / Legs',n:3,level:'Intermediate',desc:'Classic three-day split: pushing muscles, pulling muscles, then legs. Each muscle once a week.',cycle:['push','pull','legs']},
+    {id:'arn3',t:[60],name:'Arnold split, 3 days',n:3,level:'Intermediate',desc:'Chest and back, shoulders and arms, legs. The classic Schwarzenegger pairing of opposing muscles. Each muscle once a week.',cycle:['cb','sa','legs']},
+    {id:'ul4',t:[30,45,60],name:'Upper / Lower, 4 days',n:4,level:'Beginner to intermediate',desc:'Two upper and two lower days a week. Every muscle twice, with a balance of volume and recovery.',cycle:['upA','loA','upB','loB']},
+    {id:'pp4',t:[45,60],name:'Push / Pull, 4 days',n:4,level:'Intermediate',desc:'Push and pull days twice each, with leg work split across them. Upper-body focus.',cycle:['push','pull','upB','loA']},
+    {id:'tl4',t:[45,60],name:'Torso / Limbs, 4 days',n:4,level:'Intermediate',desc:'A torso day and a limbs day, repeated. Chest, back and shoulders together, arms and legs together.',cycle:['torso','limbs','torso','limbs']},
+    {id:'phul4',t:[60],name:'PHUL, 4 days',n:4,level:'Intermediate',desc:'Power Hypertrophy Upper Lower: a heavy upper and lower day, then a higher-rep upper and lower day.',cycle:['upPow','loPow','upHyp','loHyp']},
+    {id:'ulppl5',t:[45,60],name:'ULPPL, 5 days',n:5,level:'Intermediate to advanced',desc:'Upper, Lower, Push, Pull, Legs. Combines an upper/lower start with a push/pull/legs finish. Most muscles about twice a week.',cycle:[['upA','Upper'],['loA','Lower'],'push','pull','legs']},
+    {id:'bro5',t:[60],name:'Bro split, 5 days',n:5,level:'Intermediate to advanced',desc:'One muscle group per day: chest, back, shoulders, arms, legs. High volume per muscle, once a week.',cycle:['chest','back','shoulders','arms','legs']},
+    {id:'phat5',t:[60],name:'PHAT, 5 days',n:5,level:'Advanced',desc:'Two power days (upper, lower) followed by three hypertrophy days (back and shoulders, legs, chest and arms).',cycle:['upPow','loPow','bsh','loHyp','ca']},
+    {id:'ppl6',t:[30,45,60],name:'Push / Pull / Legs, 6 days',n:6,level:'Intermediate to advanced',desc:'The PPL split run twice a week. Every muscle twice, with one rest day.',cycle:['push','pull','legs','push','pull','legs']},
+    {id:'arn6',t:[60],name:'Arnold split, 6 days',n:6,level:'Advanced',desc:'The Arnold split twice a week: chest and back, shoulders and arms, legs, twice. High volume, every muscle twice.',cycle:['cb','sa','legs','cb','sa','legs']},
+    {id:'ulul6',t:[30,45,60],name:'Upper / Lower, 6 days',n:6,level:'Advanced',desc:'Upper and lower days alternating three times a week, with different exercise variations (A and B).',cycle:['upA','loA','upB','loB','upC','loC']},
+    {id:'fb1',t:[30,45,60],name:'Full body, 1 day',n:1,level:'Beginner',desc:'One full-body session a week that hits every major muscle. Not the fastest way to grow, but a solid minimum to build and keep strength when time is tight.',cycle:['fbX']},
+    {id:'ul2',t:[30,45,60],name:'Upper / Lower, 2 days',n:2,level:'Beginner',desc:'One upper-body day and one lower-body day. More exercises per muscle than full body, each muscle once a week.',cycle:['upA','loA']},
+    {id:'ap2',t:[45,60],name:'Anterior / Posterior, 2 days',n:2,level:'Beginner to intermediate',desc:'A front-of-body day (quads, chest, front delts, biceps, abs) and a back-of-body day (hamstrings, glutes, back, rear delts, triceps).',cycle:['ant','post']},
+    {id:'s55',t:[60],name:'5x5 strength, 3 days',n:3,level:'Beginner',desc:'Classic barbell strength routine: two short workouts (A and B) alternating, five sets of five on the big lifts. Add a little weight whenever you hit all 5x5.',cycle:['s5A','s5B',['s5A','5x5 A']]},
+    {id:'fb4',t:[30,45],name:'Full body, 4 days',n:4,level:'Beginner to intermediate',desc:'Four shorter full-body workouts (A to D). Each muscle three to four times a week with little volume per session. Great when each session has to be quick.',cycle:['fbA','fbB','fbC','fbD']},
+    {id:'ap4',t:[45,60],name:'Anterior / Posterior, 4 days',n:4,level:'Intermediate',desc:'Front-of-body and back-of-body days, twice each with A and B variations. Every muscle twice a week with a strong posture and back focus.',cycle:['ant','post','antB','postB']},
+    {id:'pplf4',t:[45,60],name:'Push / Pull / Legs / Full',n:4,level:'Intermediate',desc:'A push, pull and leg day, then a full-body day at the end of the week so every muscle gets a second hit.',cycle:['push','pull','legs','fbB']},
+    {id:'bro4',t:[60],name:'Bro split, 4 days',n:4,level:'Intermediate',desc:'Chest and triceps, back and biceps, legs, shoulders. Classic bodybuilding pairings, each muscle hit hard once a week.',cycle:['chestTri','backBi','legs','shoulders']},
+    {id:'pplul5',t:[45,60],name:'PPLUL, 5 days',n:5,level:'Intermediate to advanced',desc:'Push, Pull, Legs, then Upper and Lower. Same idea as ULPPL in a different order: every muscle about twice a week with a fixed weekly schedule.',cycle:['push','pull','legs',['upA','Upper'],['loA','Lower']]},
+    {id:'ul5',t:[30,45,60],name:'Upper / Lower, 5 days',n:5,level:'Intermediate',desc:'Three upper and two lower days. Extra upper-body work for chest, back, shoulders and arms.',cycle:['upA','loA','upB','loB','upC']},
+    {id:'fb5',t:[30,45],name:'Full body, 5 days',n:5,level:'Intermediate',desc:'Five short full-body workouts rotating A to D. High frequency, low volume per session; ideal for 30-minute slots.',cycle:['fbA','fbB','fbC','fbD',['fbA','Full body A']]},
+    {id:'fb6',t:[30],name:'Full body, 6 days',n:6,level:'Intermediate to advanced',desc:'Six short full-body sessions. Only a few hard sets per muscle each day; keep a set or two in reserve so you recover.',cycle:['fbA','fbB','fbC',['fbA','Full body A'],['fbB','Full body B'],['fbC','Full body C']]},
+    {id:'hyb6',t:[45,60],name:'PPLUL + Arms, 6 days',n:6,level:'Advanced',desc:'Push, Pull, Legs, Upper, Lower, then a day for arms and core. Every muscle twice a week plus extra arm volume.',cycle:['push','pull','legs',['upA','Upper'],['loA','Lower'],'armsCore']},
+    {id:'fb7',t:[30,45],name:'Full body, 7 days (short)',n:7,level:'Advanced',desc:'A short full-body session every day, rotating A to D. Only works if sessions stay short and easy enough to recover; take a day off whenever you feel run down.',cycle:['fbA','fbB','fbC','fbD',['fbA','Full body A'],['fbB','Full body B'],['fbC','Full body C']]},
+    {id:'ppl7',t:[30,45,60],name:'Push / Pull / Legs, 7 days',n:7,level:'Advanced',desc:'PPL twice plus an arms and core day. Seven days with no rest day, so keep sessions short and take a day off whenever you need one.',cycle:['push','pull','legs',['push','Push'],['pull','Pull'],['legs','Legs'],'armsCore']}
   ];
-  var PROG_PAT={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
-  var PROG_LV={fb2:'b',fb3:'b',ulf3:'bi',ppl3:'i',arn3:'i',ul4:'bi',pp4:'i',tl4:'i',phul4:'i',ulppl5:'ia',bro5:'ia',phat5:'a',ppl6:'ia',arn6:'a',ulul6:'a'};
-  var progUi={days:4,eq:'gym',lv:{},open:null,info:null,armed:null,custom:null};
+  var PROG_PAT={1:[2],7:[0,1,2,3,4,5,6],2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
+  var PROG_LV={fb2:'b',fb3:'b',ulf3:'bi',ppl3:'i',arn3:'i',ul4:'bi',pp4:'i',tl4:'i',phul4:'i',ulppl5:'ia',bro5:'ia',phat5:'a',ppl6:'ia',arn6:'a',ulul6:'a',fb1:'b',ul2:'b',ap2:'bi',s55:'b',fb4:'bi',ap4:'i',pplf4:'i',bro4:'i',pplul5:'ia',ul5:'i',fb5:'i',fb6:'ia',hyb6:'a',fb7:'a',ppl7:'a'};
+  var progUi={days:4,eq:'gym',time:60,lv:{},open:null,info:null,armed:null,custom:null};
   function progLvOk(p){var sel=Object.keys(progUi.lv).filter(function(k){return progUi.lv[k];});if(!sel.length)return true;var m=PROG_LV[p.id]||'';return sel.some(function(k){return m.indexOf(k)>-1;});}
   function normCycle(c){return c.map(function(x){return typeof x==='string'?[x,BLOCKS[x][0]]:x;});}
-  function buildDay(key,eq){
+  function buildDay(key,eq,tm){
     var out=[],seen={};var col=eq==='gym'?1:(eq==='db'?2:3);
     BLOCKS[key][1].forEach(function(s){
       var sl=SLOTS[s[0]];var name=sl[col];if(!name||seen[name])return;seen[name]=true;
       var it={name:name,sets:s[1],muscle:sl[0],note:'',subs:[]};var ok=SUBS[it.muscle]||[];
       for(var q=0;q<SUB_SEED.length;q++){if(SUB_SEED[q][0].test(name)){it.subs=SUB_SEED[q][1].filter(function(x){return ok.indexOf(x)>-1;});break;}}
+      if(s[2]){it.repMin=s[2][0];it.repMax=s[2][1];}
       out.push(it);
     });
-    return out;
+    return fitTime(out,tm);
   }
+  function estMin(list){var m=5;list.forEach(function(it,i){var pr=it.ss||(i>0&&list[i-1].ss);m+=it.sets*(pr?1.9:3);});return Math.round(m);}
+  function fitTime(list,tm){
+    if(!tm||tm>=60||estMin(list)<=tm)return list;
+    var cap=tm<=30?2:3;
+    list=JSON.parse(JSON.stringify(list));
+    function pair(){list.forEach(function(it){delete it.ss;});for(var i=0;i+1<list.length;i++){if(list[i].muscle!==list[i+1].muscle){list[i].ss=true;i++;}}}
+    pair();if(estMin(list)<=tm)return list;
+    list.forEach(function(o,i){o.sets=Math.min(o.sets,i===0?(tm<=30?3:4):cap);});
+    while(estMin(list)>tm&&list.length>3){list.pop();pair();}
+    while(estMin(list)>tm){var k=-1,mx=1;list.forEach(function(it,i){if(it.sets>mx){mx=it.sets;k=i;}});if(k<0)break;list[k].sets--;}
+    return list;
+  }
+  function progTimeOk(p){return !p.t||p.t.indexOf(progUi.time)>-1;}
+  function progAvgMin(pr){var c=normCycle(pr.cycle),s=0;c.forEach(function(x){s+=estMin(buildDay(x[0],progUi.eq,progUi.time));});return Math.round(s/c.length/5)*5;}
   function progWeekdayLabel(n,i){var w=WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]];return w;}
   function progCard(pr,fits){
     var cyc=normCycle(pr.cycle);var open=progUi.open===pr.id;var armed=progUi.armed===pr.id;var seen={};
     var chips=cyc.map(function(c,i){return '<span class="prog-chip">'+esc(progWeekdayLabel(pr.n,i).slice(0,3))+' &middot; '+esc(c[1])+'</span>';}).join('');
     var prev='';
-    if(open){prev='<div class="prog-preview">';cyc.forEach(function(c){if(seen[c[1]])return;seen[c[1]]=true;var ex=buildDay(c[0],progUi.eq);prev+='<div><b>'+esc(c[1])+'</b>'+ex.map(function(x){return esc(x.name)+' &times; '+x.sets;}).join('<br>')+'</div>';});prev+='</div>';}
+    if(open){prev='<div class="prog-preview">';cyc.forEach(function(c){if(seen[c[1]])return;seen[c[1]]=true;var ex=buildDay(c[0],progUi.eq,progUi.time);prev+='<div><b>'+esc(c[1])+' <span class="prog-min">~'+estMin(ex)+' min</span></b>'+ex.map(function(x){return esc(x.name)+' &times; '+x.sets+(x.repMin?' <span class="prog-min">'+x.repMin+(x.repMax!==x.repMin?'&ndash;'+x.repMax:'')+' reps</span>':'')+(x.ss?' <span class="prog-ss">superset &darr;</span>':'');}).join('<br>')+'</div>';});prev+='</div>';}
     var infoOn=progUi.info===pr.id;
-    return '<div class="prog-card"><h3><span>'+esc(pr.name)+'</span><button type="button" class="prog-info'+(infoOn?' on':'')+'" data-prog-info="'+pr.id+'" aria-label="About this template" aria-expanded="'+(infoOn?'true':'false')+'">'+ico('info')+'</button></h3>'+(infoOn?'<p class="prog-desc prog-note">'+esc(pr.desc)+'</p>':'')+'<div class="prog-meta"><span class="prog-tag'+(fits?' fit':'')+'">'+pr.n+' days / week</span><span class="prog-tag">'+esc(pr.level)+'</span></div>'+
+    return '<div class="prog-card"><h3><span>'+esc(pr.name)+'</span><button type="button" class="prog-info'+(infoOn?' on':'')+'" data-prog-info="'+pr.id+'" aria-label="About this template" aria-expanded="'+(infoOn?'true':'false')+'">'+ico('info')+'</button></h3>'+(infoOn?'<p class="prog-desc prog-note">'+esc(pr.desc)+'</p>':'')+'<div class="prog-meta"><span class="prog-tag'+(fits?' fit':'')+'">'+pr.n+(pr.n===1?' day':' days')+' / week</span><span class="prog-tag">~'+progAvgMin(pr)+' min</span><span class="prog-tag">'+esc(pr.level)+'</span></div>'+
       '<div class="prog-days">'+chips+'</div>'+prev+
       '<div class="prog-actions"><button type="button" data-prog-preview="'+pr.id+'">'+(open?'Hide exercises':'View exercises')+'</button>'+
       '<button type="button" class="primary'+(armed?' armed':'')+'" data-prog-use="'+pr.id+'">'+(armed?'Tap again to replace plan':'Use as my plan')+'</button>'+
@@ -1995,11 +2043,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var undo=LS.get('ironlog_plan_undo');
     var html='';
     if(undo)html+='<button type="button" class="prog-undo" data-prog-undo="1">Undo last plan change</button>';
-    html+='<div class="section-label">Workout templates</div><div class="settings-group"><div class="panel-lbl">How many days a week do you train?</div>'+segHtml('data-prog-days',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']],String(n))+
+    html+='<div class="section-label">Workout templates</div><div class="settings-group"><div class="panel-lbl">How many days a week do you train?</div>'+segHtml('data-prog-days',[['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['7','7']],String(n))+
+      '<div class="panel-lbl" style="margin-top:12px;">Time per workout</div>'+segHtml('data-prog-time',[['30','30 min'],['45','45 min'],['60','60+ min']],String(progUi.time))+
       '<div class="panel-lbl" style="margin-top:12px;">Equipment</div>'+segHtml('data-prog-eq',[['gym','Full gym'],['db','Dumbbells'],['bw','Bodyweight']],progUi.eq)+
       '<div class="panel-lbl" style="margin-top:12px;">Level &mdash; pick one or more</div><div class="unit-toggle">'+[['b','Beginner'],['i','Intermediate'],['a','Advanced']].map(function(o){return '<button type="button" class="unit-btn'+(progUi.lv[o[0]]?' active':'')+'" data-prog-lv="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
-    var fits=PROGRAMS.filter(function(p){return p.n===n&&progLvOk(p);});var others=PROGRAMS.filter(function(p){return p.n!==n&&progLvOk(p);});
-    html+='<div class="section-label">Best for '+n+' days</div>'+(fits.length?fits.map(function(p){return progCard(p,true);}).join(''):'<div class="data-hint" style="margin:0 2px 12px;">No template for '+n+' days at this level. Try another level, or build your own below.</div>');
+    var fits=PROGRAMS.filter(function(p){return p.n===n&&progLvOk(p)&&progTimeOk(p);});var others=PROGRAMS.filter(function(p){return fits.indexOf(p)<0&&progLvOk(p);});
+    html+='<div class="section-label">Best for '+n+(n===1?' day':' days')+' &middot; '+(progUi.time>=60?'60+':progUi.time)+' min</div>'+(progUi.time<60?'<div class="data-hint" style="margin:0 2px 10px;">Shortened to fit: fewer sets, and exercises for different muscles paired as supersets.</div>':'')+(fits.length?fits.map(function(p){return progCard(p,true);}).join(''):'<div class="data-hint" style="margin:0 2px 12px;">No template for '+n+(n===1?' day':' days')+' with these filters. Try another time or level, or build your own below.</div>');
     var keys=Object.keys(BLOCKS);
     html+='<div class="section-label">Build your own</div><div class="settings-group"><div class="data-hint" style="margin-bottom:10px;">Pick a workout for each training day. Mix and match any blocks.</div><div class="prog-build">'+
       progUi.custom.map(function(k,i){return '<div class="sched-row"><span class="sched-day">'+esc(progWeekdayLabel(n,i))+'</span><select class="sched-select" data-custom-slot="'+i+'">'+keys.map(function(b){return '<option value="'+b+'"'+(b===k?' selected':'')+'>'+esc(BLOCKS[b][0])+'</option>';}).join('')+'</select></div>';}).join('')+
@@ -2012,7 +2061,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var cfg=state.config;
     planSnapshot();histBefore();
     var names=[],ex={},sch={};
-    cyc.forEach(function(c){if(names.indexOf(c[1])<0){names.push(c[1]);ex[c[1]]=buildDay(c[0],progUi.eq);}});
+    cyc.forEach(function(c){if(names.indexOf(c[1])<0){names.push(c[1]);ex[c[1]]=buildDay(c[0],progUi.eq,progUi.time);}});
     WEEKDAYS.forEach(function(w){sch[w]='';});
     cyc.forEach(function(c,i){sch[WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]]]=c[1];});
     cfg.dayTypes=names;cfg.exercises=ex;cfg.schedule=sch;
@@ -2026,6 +2075,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var d;
     if((d=t.getAttribute('data-prog-days'))){progUi.days=parseInt(d,10);progUi.custom=null;progUi.open=null;progUi.armed=null;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-eq'))){progUi.eq=d;renderProgramsView();return;}
+    if((d=t.getAttribute('data-prog-time'))){progUi.time=parseInt(d,10);progUi.open=null;progUi.armed=null;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-info'))){progUi.info=progUi.info===d?null:d;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-preview'))){progUi.open=progUi.open===d?null:d;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-lv'))){progUi.lv[d]=!progUi.lv[d];renderProgramsView();return;}
