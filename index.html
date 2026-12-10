@@ -348,13 +348,17 @@
   .prog-hint{font-size:12px;color:var(--muted);margin:-2px 0 10px;cursor:pointer;}
   .prog-hint b{color:var(--chalk);font-family:var(--font-mono);font-weight:600;}
   .prog-hint span{color:var(--steel);margin-left:6px;text-decoration:underline;}
-  .plate-line{font-family:var(--font-mono);font-size:12px;color:var(--chalk);background:var(--surface-2);border-radius:7px;padding:7px 10px;margin:0 0 10px;}
+  .plate-line-unused{font-family:var(--font-mono);font-size:12px;color:var(--chalk);background:var(--surface-2);border-radius:7px;padding:7px 10px;margin:0 0 10px;}
   .warm-btn{flex:none;width:34px;height:40px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);border-radius:7px;font-family:var(--font-display);font-weight:700;font-size:13px;cursor:pointer;padding:0;}
   .warm-btn.on{background:var(--iron-dim);border-color:var(--iron);color:var(--iron);}
   .set-chip.warm{border-style:dashed;color:var(--muted);}
   .set-chip.warm .wtag{color:var(--iron);font-family:var(--font-display);font-weight:700;font-size:10px;margin-right:4px;}
   .target-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px;}
   .mbar-fill.met{background:var(--ok);}
+  .done-glow{position:fixed;inset:0;pointer-events:none;z-index:70;opacity:0;box-shadow:inset 0 0 70px 14px rgba(52,211,153,0.42);border-radius:0;}
+  .done-glow.on{animation:done-glow 3.2s ease-out 1;}
+  @keyframes done-glow{0%{opacity:0}12%{opacity:1}35%{opacity:.55}55%{opacity:1}100%{opacity:0}}
+  .rest-bar.done{box-shadow:0 -4px 24px rgba(52,211,153,0.45);background:rgba(52,211,153,0.14) !important;}
 </style>
 </head>
 <body>
@@ -407,6 +411,7 @@
     </div>
   </div>
   <label id="hapticSwitch" aria-hidden="true" style="position:fixed;left:-300px;top:0;opacity:0;pointer-events:none;"><input type="checkbox" switch tabindex="-1"></label>
+  <div class="done-glow" id="doneGlow" aria-hidden="true"></div>
   <div class="nudge" id="nudge" role="status"></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -502,7 +507,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SUB_SEED=[[/leg extension/i,['Quads']],[/belt squat|leg press|squat/i,['Quads','Glutes']],[/romanian|rdl|deadlift/i,['Hamstrings','Glutes']],[/leg curl/i,['Hamstrings']],[/calf/i,['Calves']],[/adductor/i,['Adductors']],[/abductor/i,['Abductors']],[/incline.*(press|bench)/i,['Upper Chest']],[/chest press|bench press/i,['Mid Chest']],[/pec deck|fly|flye/i,['Mid Chest','Inner Chest']],[/overhead press|shoulder press/i,['Front Delts']],[/lateral raise/i,['Side Delts']],[/rear delt|reverse fly/i,['Rear Delts']],[/skullcrusher|pushdown|tricep/i,['Triceps']],[/curl/i,['Biceps']],[/lat pulldown|pull-?up|lat rope/i,['Lats']],[/row/i,['Mid Back','Lats']],[/shrug/i,['Traps']],[/crunch|sit-?up|leg raise/i,['Abs']]];
 
   /* ---------- device preferences (not synced) ---------- */
-  var PREF_DEFAULTS={theme:'auto',timerOn:true,sound:true,vibrate:true,decimal:'auto',wakeLock:true,barKg:20,barLb:45,repMin:8,repMax:12};
+  var PREF_DEFAULTS={theme:'auto',timerOn:true,sound:true,vibrate:true,decimal:'auto',wakeLock:true,repMin:8,repMax:12};
   var prefs=null;
   function loadPrefs(){var p=null;try{p=JSON.parse(localStorage.getItem('ironlog_prefs')||'null');}catch(e){}prefs={};Object.keys(PREF_DEFAULTS).forEach(function(k){prefs[k]=(p&&k in p)?p[k]:PREF_DEFAULTS[k];});}
   function savePrefs(){try{localStorage.setItem('ironlog_prefs',JSON.stringify(prefs));}catch(e){}}
@@ -521,15 +526,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var WEEK_DEFAULT={Chest:12,Back:14,Shoulders:12,Arms:12,Legs:16,Core:8};
   function weeklyTarget(m){var t=state.config.weeklyTargets;return (t&&typeof t[m]==='number')?t[m]:(WEEK_DEFAULT[m]||10);}
   function suggestNext(last){var inc=state.config.unit==='lb'?5:2.5;var lo=prefs.repMin,hi=prefs.repMax;if(last.reps>=hi)return {w:Math.round((last.weight+inc)*100)/100,r:lo,up:true};return {w:last.weight,r:last.reps+1,up:false};}
-  function plateText(total){
-    var kg=state.config.unit!=='lb';var bar=kg?prefs.barKg:prefs.barLb;var plates=kg?[25,20,15,10,5,2.5,1.25]:[45,35,25,10,5,2.5];
-    var side=(total-bar)/2;var u=state.config.unit;
-    if(side<-0.001)return 'Less than the '+N(bar)+u+' bar';
-    if(side<0.001)return 'Just the '+N(bar)+u+' bar';
-    var fp=function(x){var s=String(Math.round(x*100)/100);return useComma()?s.replace('.',','):s;};
-    var out=[],rest=side;plates.forEach(function(pl){while(rest>=pl-0.001){out.push(fp(pl));rest=Math.round((rest-pl)*1000)/1000;}});
-    return 'Bar '+fp(bar)+u+' \u00b7 per side: '+out.join(' + ')+(rest>0.01?'  (+'+fp(rest)+u+' left over)':'');
-  }
   function addWarm(date,dayType,ex,w,r){var s=getOrCreateSession(date,dayType);if(!s.warm)s.warm=[];s.warm.push({exercise:ex,weight:w,reps:r,ts:Date.now()});saveSessions();}
   function removeWarm(sessionId,ts){var s=state.sessions.find(function(x){return x.id===sessionId;});if(!s||!s.warm)return;s.warm=s.warm.filter(function(e){return e.ts!==ts;});pruneEmpty();saveSessions();}
   function swapTo(date,dayType,base,newName){
@@ -568,7 +564,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var NARROW=window.matchMedia('(max-width:599px)');
   function isNarrow(){return NARROW.matches;}
   var state={config:null,sessions:null,view:'log',dayType:'Upper',selectedDay:null,logDate:null,
-             loaded:false,armed:{},historyOpen:{},editing:null,progExercise:null,openNotes:{},noteOpen:{},newEx:{},editEx:null,warmOn:{},plateOpen:{},swapOpen:{}};
+             loaded:false,armed:{},historyOpen:{},editing:null,progExercise:null,openNotes:{},noteOpen:{},newEx:{},editEx:null,warmOn:{},swapOpen:{}};
 
   /* ---------- small utils ---------- */
   function todayKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -841,13 +837,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).join('');
         var pw=last?N(last.weight):'';var pr=last?last.reps:'';
         var warmChips=((s&&s.warm)||[]).filter(function(w){return w.exercise===ex;}).map(function(w){return '<span class="set-chip warm"><span class="chip-body"><span class="wtag">W</span>'+N(w.weight)+state.config.unit+'&times;'+w.reps+'</span><button data-remove-warm="'+w.ts+'" data-remove-session="'+(s?s.id:'')+'" aria-label="Remove warm-up">&times;</button></span>';}).join('');
-        var hintHtml='';if(last&&(target===0||done<target)){var nx=suggestNext(last);hintHtml='<div class="prog-hint" data-fill-w="'+N(nx.w)+'" data-fill-r="'+nx.r+'">Next try <b>'+N(nx.w)+state.config.unit+' &times; '+nx.r+'</b>'+(nx.up?' (+'+N(nx.w-last.weight)+')':'')+'<span>use</span></div>';}
+        var hintHtml='';if(last&&last.reps<prefs.repMax&&(target===0||done<target)){var nx=suggestNext(last);hintHtml='<div class="prog-hint" data-fill-w="'+N(nx.w)+'" data-fill-r="'+nx.r+'">Next try <b>'+N(nx.w)+state.config.unit+' &times; '+nx.r+'</b>'+(nx.up?' (+'+N(nx.w-last.weight)+')':'')+'<span>use</span></div>';}
         var swapKey=nKey;var swapBtn=swapped?'<button class="log-note-btn" data-swap-undo="'+escA(base)+'">Undo swap</button>':'<button class="log-note-btn" data-swap-open="'+escA(swapKey)+'">Swap</button>';
         var swapBlock=(!swapped&&state.swapOpen[swapKey])?'<div class="swap-row"><input type="text" class="log-note-input" list="exNames" data-swap-input="'+escA(base)+'" placeholder="Swap for today&hellip; (e.g. Leg Press)" maxlength="60"><button data-swap-ok="'+escA(base)+'">Swap</button></div>':'';
-        var plateBtn='<button class="log-note-btn" data-plate-toggle="'+escA(ex)+'">Plates</button>';
-        var plateLine='<div class="plate-line" data-plate-for="'+escA(ex)+'" style="display:'+(state.plateOpen[ex]?'block':'none')+'"></div>';
-        var warmOn=!!state.warmOn[ex];
-        cards.push('<div class="exercise-card"><div class="exercise-header"><div class="exercise-head-left"><span class="exercise-name">'+esc(ex)+'</span>'+(swapped?'<span class="swapped-tag">today instead of '+esc(base)+'</span>':'')+muscleTag+'</div><span class="exercise-last">'+lastStr+'</span></div>'+noteTag+'<div class="prog-row">'+progStr+'<span class="prog-btns">'+noteBtn+plateBtn+swapBtn+'</span></div>'+swapBlock+plateLine+noteBlock+hintHtml+
+                var warmOn=!!state.warmOn[ex];
+        cards.push('<div class="exercise-card"><div class="exercise-header"><div class="exercise-head-left"><span class="exercise-name">'+esc(ex)+'</span>'+(swapped?'<span class="swapped-tag">today instead of '+esc(base)+'</span>':'')+muscleTag+'</div><span class="exercise-last">'+lastStr+'</span></div>'+noteTag+'<div class="prog-row">'+progStr+'<span class="prog-btns">'+noteBtn+swapBtn+'</span></div>'+swapBlock+noteBlock+hintHtml+
           '<div class="set-input-row"><input type="text" inputmode="decimal" autocomplete="off" class="weight-input" placeholder="'+state.config.unit+'" value="'+pw+'"><span class="x-sep">&times;</span><input type="number" inputmode="numeric" class="reps-input" placeholder="reps" value="'+pr+'"><button type="button" class="warm-btn'+(warmOn?' on':'')+'" data-warm-toggle="'+escA(ex)+'" aria-label="Warm-up set" title="Warm-up set">W</button><button class="add-set-btn" data-add-exercise="'+esc(ex)+'">'+(warmOn?'Warm-up':'Add')+'</button></div>'+
           ((warmChips+chips)?'<div class="set-chips">'+warmChips+chips+'</div>':'')+'</div>');
       });
@@ -902,14 +896,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var ex=btn.getAttribute('data-warm-toggle');state.warmOn[ex]=!state.warmOn[ex];btn.classList.toggle('on',state.warmOn[ex]);
       var add=btn.parentElement.querySelector('.add-set-btn');if(add)add.textContent=state.warmOn[ex]?'Warm-up':'Add';
     });});
-    // plate calculator
-    function plateRefresh(card){var line=card.querySelector('.plate-line');if(!line||line.style.display==='none')return;var v=parseNum(card.querySelector('.weight-input').value);line.textContent=(isNaN(v)||v<=0)?'Enter a weight to see the plates':plateText(v);}
-    main.querySelectorAll('.exercise-card').forEach(function(card){var wi=card.querySelector('.weight-input');if(wi)wi.addEventListener('input',function(){plateRefresh(card);});plateRefresh(card);});
-    main.querySelectorAll('[data-plate-toggle]').forEach(function(btn){btn.addEventListener('click',function(){
-      var ex=btn.getAttribute('data-plate-toggle');state.plateOpen[ex]=!state.plateOpen[ex];var card=btn.closest('.exercise-card');var line=card.querySelector('.plate-line');line.style.display=state.plateOpen[ex]?'block':'none';plateRefresh(card);
-    });});
     // progression hint -> fill inputs
-    main.querySelectorAll('[data-fill-w]').forEach(function(el){el.addEventListener('click',function(){var card=el.closest('.exercise-card');card.querySelector('.weight-input').value=el.getAttribute('data-fill-w');card.querySelector('.reps-input').value=el.getAttribute('data-fill-r');plateRefresh(card);showToast('Filled \u2014 tap Add');});});
+    main.querySelectorAll('[data-fill-w]').forEach(function(el){el.addEventListener('click',function(){var card=el.closest('.exercise-card');card.querySelector('.weight-input').value=el.getAttribute('data-fill-w');card.querySelector('.reps-input').value=el.getAttribute('data-fill-r');showToast('Filled \u2014 tap Add');});});
     // swap
     main.querySelectorAll('[data-swap-open]').forEach(function(btn){btn.addEventListener('click',function(){state.swapOpen[btn.getAttribute('data-swap-open')]=true;render();var inp=document.querySelector('[data-swap-input]');if(inp)inp.focus();});});
     main.querySelectorAll('[data-swap-ok]').forEach(function(btn){btn.addEventListener('click',function(){var base=btn.getAttribute('data-swap-ok');var inp=btn.parentElement.querySelector('input');var v=(inp.value||'').trim();if(!v){inp.focus();return;}swapTo(state.logDate,state.dayType,base,v);state.swapOpen={};render();});});
@@ -1249,12 +1237,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       switchRow('Vibration','vibrate','iPhone only allows this in some cases &mdash; use Test to check',off)+
       '<button class="data-btn" id="testAlertBtn" style="margin:10px 0 0;"'+(off?' disabled':'')+'>Test alert</button>'+
       '</div></div>';
-    var barKey=state.config.unit==='lb'?'barLb':'barKg';
     html+='<div class="set-sec"><div class="section-label">Workout tools</div><div class="settings-group">'+
       switchRow('Keep screen on','wakeLock','While you are on the Log screen')+
-      '<div class="stepper-row" style="padding:10px 0;border-bottom:1px solid var(--line);"><span class="lbl">Barbell weight (plate calculator)</span><div class="set-stepper"><button id="barMinus" aria-label="Lighter">&minus;</button><span class="val">'+N(prefs[barKey])+'<small>'+state.config.unit+'</small></span><button id="barPlus" aria-label="Heavier">+</button></div></div>'+
       '<div class="stepper-row" style="padding:10px 0;"><span class="lbl">Rep range for progression hints</span><div class="set-stepper"><button id="rmMinus" aria-label="Lower min">&minus;</button><span class="val">'+prefs.repMin+'&ndash;'+prefs.repMax+'</span><button id="rmPlus" aria-label="Raise max">+</button></div></div>'+
-      '<div class="data-hint">Hit the top of the range and the hint suggests more weight; otherwise one more rep.</div></div></div>';
+      '<div class="data-hint">The &ldquo;Next try&rdquo; hint only shows while your last session was below the top of this range.</div></div></div>';
     html+='<div class="set-sec"><div class="section-label">Units &amp; numbers</div><div class="settings-group">'+segHtml('data-unit',[['kg','kg'],['lb','lb']],state.config.unit)+
       '<div class="panel-lbl" style="margin-top:12px;">Decimal mark &mdash; you can always type either</div>'+segHtml('data-decimal',[['auto','Auto'],['comma','45,5'],['point','45.5']],prefs.decimal)+'</div></div>';
     html+='<div class="set-sec"><div class="section-label">Cloud sync</div><div class="settings-group"><div class="sync-status" id="syncStatus">'+cloudStatusText()+'</div>';
@@ -1278,9 +1264,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     main.querySelectorAll('[data-theme-pick]').forEach(function(b){b.addEventListener('click',function(){prefs.theme=b.getAttribute('data-theme-pick');savePrefs();applyTheme();render();});});
     main.querySelectorAll('[data-decimal]').forEach(function(b){b.addEventListener('click',function(){prefs.decimal=b.getAttribute('data-decimal');savePrefs();render();});});
     main.querySelectorAll('[data-pref]').forEach(function(c){c.addEventListener('change',function(){prefs[c.getAttribute('data-pref')]=c.checked;savePrefs();if(c.getAttribute('data-pref')==='sound'&&c.checked)ensureAudio();render();});});
-    var bM=document.getElementById('barMinus'),bP=document.getElementById('barPlus');
-    if(bM)bM.addEventListener('click',function(){prefs[barKey]=Math.max(0,prefs[barKey]-5);savePrefs();render();});
-    if(bP)bP.addEventListener('click',function(){prefs[barKey]=Math.min(60,prefs[barKey]+5);savePrefs();render();});
     var rmM=document.getElementById('rmMinus'),rmP=document.getElementById('rmPlus');
     if(rmM)rmM.addEventListener('click',function(){if(prefs.repMax>prefs.repMin+1)prefs.repMax--;else if(prefs.repMin>1){prefs.repMin--;prefs.repMax--;}savePrefs();render();});
     if(rmP)rmP.addEventListener('click',function(){prefs.repMax=Math.min(30,prefs.repMax+1);savePrefs();render();});
@@ -1379,7 +1362,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try{if(navigator.vibrate){navigator.vibrate([180,90,180]);done=true;}}catch(e){}
     if(!done){var lab=document.getElementById('hapticSwitch');if(lab){[0,140,280].forEach(function(d){setTimeout(function(){try{lab.click();}catch(e){}},d);});}}
   }
-  function alertRestDone(){if(prefs.sound)playBeeps();if(prefs.vibrate)haptic();}
+  function restGlow(){var g=document.getElementById('doneGlow');if(!g)return;g.classList.remove('on');void g.offsetWidth;g.classList.add('on');}
+  function alertRestDone(){restGlow();if(prefs.sound)playBeeps();if(prefs.vibrate)haptic();}
   document.getElementById('restBar').addEventListener('click',function(e){var b=e.target.closest('[data-rest]');if(!b)return;var v=b.getAttribute('data-rest');if(v==='skip')skipRest();else adjustRest(parseInt(v,10));});
 
   /* ---------- top-level events ---------- */
