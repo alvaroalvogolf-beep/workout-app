@@ -441,11 +441,9 @@
   html .topbar{position:static !important;background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
   html[data-glass="1"][data-theme] .topbar{background:transparent !important;border:none !important;border-radius:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
   .sync-dot{display:none !important;}
-  #app{padding-right:calc(62px + var(--safe-r,0px));}
-  .rest-bar{right:calc(66px + var(--safe-r,0px)) !important;}
-  .nudge{left:calc(50% - 32px);}
+  #app{padding-right:max(0px,calc(50px - var(--safe-r,0px)));}
   .menu-wrap .menu-current{display:block !important;}
-  .side-nav{position:fixed;right:calc(8px + var(--safe-r,0px));bottom:calc(22px + var(--safe-b,0px));z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .side-nav{position:fixed;right:max(6px,calc(var(--safe-r,0px) / 2 - 27px));bottom:calc(22px + var(--safe-b,0px));z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;}
   .side-pill,.side-set,.side-off{background:var(--surface);border:1px solid var(--line);}
   .side-pill{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:28px;}
   .side-set{padding:5px;border-radius:50%;}
@@ -476,7 +474,13 @@
   .log-controls .day-select{padding-left:10px;padding-right:26px;background-position:right 9px center;}
   .log-controls .phase-select{padding-left:10px;padding-right:25px;}
   .log-controls .date-input{padding:11px 8px;}
-  .log-controls{gap:6px;}
+  .log-controls{gap:5px;}
+  @media (max-width:520px){
+    .log-controls .day-select,.log-controls .date-input,.log-controls .phase-select{font-size:13px;letter-spacing:0;}
+    .log-controls .day-select{padding-left:8px;padding-right:22px;background-position:right 7px center;}
+    .log-controls .phase-select{padding-left:8px;padding-right:20px;background-position:right 6px center;}
+    .log-controls .date-input{padding:11px 5px;}
+  }
 </style>
 </head>
 <body>
