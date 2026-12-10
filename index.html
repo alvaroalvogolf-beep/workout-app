@@ -840,10 +840,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var hintHtml='';if(last&&last.reps<prefs.repMax&&(target===0||done<target)){var nx=suggestNext(last);hintHtml='<div class="prog-hint" data-fill-w="'+N(nx.w)+'" data-fill-r="'+nx.r+'">Next try <b>'+N(nx.w)+state.config.unit+' &times; '+nx.r+'</b>'+(nx.up?' (+'+N(nx.w-last.weight)+')':'')+'<span>use</span></div>';}
         var swapKey=nKey;var swapBtn=swapped?'<button class="log-note-btn" data-swap-undo="'+escA(base)+'">Undo swap</button>':'<button class="log-note-btn" data-swap-open="'+escA(swapKey)+'">Swap</button>';
         var swapBlock=(!swapped&&state.swapOpen[swapKey])?'<div class="swap-row"><input type="text" class="log-note-input" list="exNames" data-swap-input="'+escA(base)+'" placeholder="Swap for today&hellip; (e.g. Leg Press)" maxlength="60"><button data-swap-ok="'+escA(base)+'">Swap</button></div>':'';
-                var warmOn=!!state.warmOn[ex];
+        
         cards.push('<div class="exercise-card"><div class="exercise-header"><div class="exercise-head-left"><span class="exercise-name">'+esc(ex)+'</span>'+(swapped?'<span class="swapped-tag">today instead of '+esc(base)+'</span>':'')+muscleTag+'</div><span class="exercise-last">'+lastStr+'</span></div>'+noteTag+'<div class="prog-row">'+progStr+'<span class="prog-btns">'+noteBtn+swapBtn+'</span></div>'+swapBlock+noteBlock+hintHtml+
-          '<div class="set-input-row"><input type="text" inputmode="decimal" autocomplete="off" class="weight-input" placeholder="'+state.config.unit+'" value="'+pw+'"><span class="x-sep">&times;</span><input type="number" inputmode="numeric" class="reps-input" placeholder="reps" value="'+pr+'"><button type="button" class="warm-btn'+(warmOn?' on':'')+'" data-warm-toggle="'+escA(ex)+'" aria-label="Warm-up set" title="Warm-up set">W</button><button class="add-set-btn" data-add-exercise="'+esc(ex)+'">'+(warmOn?'Warm-up':'Add')+'</button></div>'+
-          ((warmChips+chips)?'<div class="set-chips">'+warmChips+chips+'</div>':'')+'</div>');
+          '<div class="set-input-row"><input type="text" inputmode="decimal" autocomplete="off" class="weight-input" placeholder="'+state.config.unit+'" value="'+pw+'"><span class="x-sep">&times;</span><input type="number" inputmode="numeric" class="reps-input" placeholder="reps" value="'+pr+'"><button class="add-set-btn" data-add-exercise="'+esc(ex)+'">Add</button></div>'+
+          (chips?'<div class="set-chips">'+chips+'</div>':'')+'</div>');
       });
       var exDone=doneFlags.filter(function(f){return f===2;}).length;
       sumStr='<b>'+exDone+'</b>/'+cards.length+' exercises &middot; <b>'+dSets+'</b>/'+tSets+' sets';
@@ -867,7 +867,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if(isNaN(w)||w<=0){wI.focus();return;}
         if(isNaN(r)||r<=0){rI.focus();return;}
         var exN=btn.getAttribute('data-add-exercise');state.editing=null;
-        if(state.warmOn[exN]){addWarm(state.logDate,state.dayType,exN,w,r);render();return;}
         var prevBest=bestWeight(exN);
         addSet(state.logDate,state.dayType,exN,w,r);
         startRest();
@@ -890,12 +889,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     main.querySelectorAll('[data-remove-ts]').forEach(function(btn){
       btn.addEventListener('click',function(){removeSet(btn.getAttribute('data-remove-session'),parseFloat(btn.getAttribute('data-remove-ts')));state.editing=null;render();});
     });
-    main.querySelectorAll('[data-remove-warm]').forEach(function(btn){btn.addEventListener('click',function(){removeWarm(btn.getAttribute('data-remove-session'),parseFloat(btn.getAttribute('data-remove-warm')));render();});});
-    // warm-up toggle (no re-render so typed values stay)
-    main.querySelectorAll('[data-warm-toggle]').forEach(function(btn){btn.addEventListener('click',function(){
-      var ex=btn.getAttribute('data-warm-toggle');state.warmOn[ex]=!state.warmOn[ex];btn.classList.toggle('on',state.warmOn[ex]);
-      var add=btn.parentElement.querySelector('.add-set-btn');if(add)add.textContent=state.warmOn[ex]?'Warm-up':'Add';
-    });});
     // progression hint -> fill inputs
     main.querySelectorAll('[data-fill-w]').forEach(function(el){el.addEventListener('click',function(){var card=el.closest('.exercise-card');card.querySelector('.weight-input').value=el.getAttribute('data-fill-w');card.querySelector('.reps-input').value=el.getAttribute('data-fill-r');showToast('Filled \u2014 tap Add');});});
     // swap
