@@ -18,7 +18,7 @@
     --muted:#8A8F98;--muted-2:#5C616B;--iron:#C1603E;--iron-dim:#4a2a1d;
     --steel:#6C93B4;--steel-dim:#28384a;--line:#2B2F37;--danger:#BD5348;--ok:#5C8A6A;
     --cut:#5C9DD6;--bulk:#D08A3E;--maint:#6FA588;
-    --radius:10px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+    --radius:10px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
     --font-display:'Arial Narrow',-apple-system,'Helvetica Neue',Arial,sans-serif;
     --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
     --font-mono:'SF Mono','Roboto Mono','Courier New',monospace;
@@ -166,8 +166,8 @@
   .chart-empty{color:var(--muted);font-size:12px;text-align:center;padding:24px 0;}
   .mbar-row{display:flex;align-items:center;gap:8px;margin:6px 0;}
   .mbar-lbl{font-size:12px;color:var(--chalk);width:78px;flex:none;}
-  .mbar-track{flex:1;background:var(--surface-2);border-radius:4px;height:14px;overflow:hidden;}
-  .mbar-fill{height:100%;background:var(--steel);border-radius:4px;}
+  .mbar-track{display:block;flex:1;background:var(--surface-2);border-radius:4px;height:14px;overflow:hidden;}
+  .mbar-fill{display:block;height:100%;background:var(--steel);border-radius:4px;}
   .mbar-val{font-family:var(--font-mono);font-size:11px;color:var(--muted);width:58px;text-align:right;flex:none;}
   .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;max-width:520px;margin:0 auto;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:8px 8px calc(8px + var(--safe-b));gap:4px;}
   .nav-btn{flex:1;background:none;border:none;color:var(--muted);font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:0.03em;font-size:12px;padding:10px 0;border-radius:8px;cursor:pointer;}
@@ -194,6 +194,55 @@
   .auth-skip{width:100%;background:none;border:none;color:var(--muted);font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline;}
   .toast{position:fixed;left:50%;bottom:calc(120px + var(--safe-b));transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);color:var(--chalk);font-size:12px;padding:8px 14px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity 0.2s ease;z-index:20;max-width:88%;text-align:center;}
   .toast.show{opacity:1;}
+
+  /* sync indicator */
+  .sync-dot{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:6px;background:none;border:none;padding:6px 6px 2px 0;margin:0;cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted-2);}
+  .sync-dot i{display:block;width:7px;height:7px;border-radius:50%;background:transparent;border:1.5px solid var(--muted-2);box-sizing:border-box;flex:none;}
+  .sync-dot[data-state="ok"] i{background:var(--ok);border-color:var(--ok);}
+  .sync-dot[data-state="saving"] i{background:var(--bulk);border-color:var(--bulk);animation:sync-pulse 1s ease-in-out infinite;}
+  .sync-dot[data-state="error"] i{background:var(--danger);border-color:var(--danger);}
+  .sync-dot[data-state="offline"] i{border-color:var(--danger);}
+  .sync-dot .sync-lbl{display:none;}
+  .sync-dot[data-state="offline"] .sync-lbl,.sync-dot[data-state="error"] .sync-lbl{display:inline;color:var(--danger);}
+  @keyframes sync-pulse{50%{opacity:0.35;}}
+
+  /* side safe areas (landscape) */
+  .topbar{padding-left:calc(16px + var(--safe-l));padding-right:calc(16px + var(--safe-r));}
+  main{padding-left:calc(16px + var(--safe-l));padding-right:calc(16px + var(--safe-r));}
+
+  /* iPhone Duo closed (outer 5.4") and other narrow phones */
+  @media (max-width:480px){
+    .exercise-card{padding:11px 12px;}
+    .set-input-row input{font-size:16px;}
+  }
+
+  /* iPhone Duo open (inner 7.6") — and any wide screen */
+  @media (min-width:600px){
+    #app,.bottom-nav,.rest-bar{max-width:1000px;}
+    main{padding-top:16px;}
+    main[data-view="log"],main[data-view="history"],main[data-view="exercises"]{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;align-items:start;}
+    main[data-view] > .section-label,main[data-view] > .empty-state,main[data-view] > .phase-banner{grid-column:1/-1;}
+    main[data-view] > .exercise-card,main[data-view] > .session-card,main[data-view] > .settings-group{margin-bottom:0;}
+    main[data-view] > .section-label{margin-bottom:-2px;}
+    main[data-view="progress"]{max-width:760px;margin:0 auto;width:100%;}
+    .stat-grid{grid-template-columns:repeat(4,1fr);}
+    .chart{max-height:280px;}
+    .toast{bottom:calc(90px + var(--safe-b));}
+  }
+  /* open and rotated sideways: short screen, keep the header compact */
+  @media (min-width:600px) and (max-height:700px) and (orientation:landscape){
+    .topbar{padding-top:calc(8px + var(--safe-t));padding-bottom:8px;}
+    .topbar-row{margin-bottom:6px;}
+    .wordmark-logo{height:34px;width:34px;border-radius:8px;}
+    .loader-row{margin-bottom:8px;}
+    #dayControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+    #dayControls > .log-controls{flex:1.5;}
+    #dayControls > .phase-seg{flex:1;margin-top:0;}
+    #dayControls > .backfill-note{flex-basis:100%;margin-top:0;order:3;}
+    main[data-view="log"],main[data-view="history"],main[data-view="exercises"]{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+    .nav-btn{padding:7px 0;}
+    .rest-bar{bottom:calc(54px + var(--safe-b));}
+  }
 </style>
 </head>
 <body>
@@ -201,6 +250,7 @@
   <header class="topbar">
     <div class="topbar-row">
       <img class="wordmark-logo" src="data:image/jpeg;base64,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" alt="Iron Log">
+      <button class="sync-dot" id="syncDot" data-state="off" aria-label="Sync status"><i></i><span class="sync-lbl" id="syncLbl"></span></button>
       <div class="date-label" id="dateLabel"></div>
     </div>
     <div class="loader-row">
@@ -370,12 +420,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     state.config=cfg?migrateConfig(cfg):JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     state.sessions=sess||[];
     state.logDate=todayKey();
-    saveConfig();
+    LS.set('ironlog_config',state.config);
     resolveDefaultDay();
     state.loaded=true;
   }
-  function saveConfig(){LS.set('ironlog_config',state.config);cloudQueueSave();}
-  function saveSessions(){LS.set('ironlog_sessions',state.sessions);cloudQueueSave();}
+  function markDirty(){if(cloud.user&&!cloud.applying)LS.set('ironlog_dirty',true);}
+  function saveConfig(){LS.set('ironlog_config',state.config);markDirty();cloudQueueSave();}
+  function saveSessions(){LS.set('ironlog_sessions',state.sessions);markDirty();cloudQueueSave();}
 
   /* ---------- cloud sync (best-effort; app works fully without it) ---------- */
   var cloud={client:null,enabled:false,user:null,applying:false,saveTimer:null,status:'off'};
@@ -388,13 +439,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(!cloudConfigured())return 'Cloud sync not set up yet — add your Supabase keys in index.html.';
     if(!cloud.enabled)return 'Cloud library unavailable — using this device only.';
     if(!cloud.user)return 'Not signed in — saving on this device only.';
+    if(!navigator.onLine)return 'Offline — sets are saved on this phone and will sync when you reconnect.';
     if(cloud.status==='saving')return 'Syncing\u2026 ('+cloud.user.email+')';
     if(cloud.status==='error')return 'Signed in as '+cloud.user.email+' \u2014 last sync failed, will retry.';
     return 'Synced \u00b7 '+cloud.user.email;
   }
-  function cloudSetStatus(s){cloud.status=s;var el=document.getElementById('syncStatus');if(el)el.textContent=cloudStatusText();}
+  function syncDotState(){
+    if(!cloudConfigured()||!cloud.enabled||!cloud.user)return 'off';
+    if(!navigator.onLine)return 'offline';
+    return cloud.status==='saving'?'saving':(cloud.status==='error'?'error':'ok');
+  }
+  function updateSyncDot(){
+    var d=document.getElementById('syncDot');if(!d)return;var st=syncDotState();d.setAttribute('data-state',st);
+    d.setAttribute('aria-label',cloudStatusText());
+    var l=document.getElementById('syncLbl');if(l)l.textContent=st==='offline'?'Offline':(st==='error'?'Not synced':'');
+  }
+  function cloudSetStatus(s){cloud.status=s;var el=document.getElementById('syncStatus');if(el)el.textContent=cloudStatusText();updateSyncDot();
+    if(s==='error'){clearTimeout(cloud.retryTimer);cloud.retryTimer=setTimeout(function(){if(navigator.onLine&&cloud.user)cloudPushNow();},20000);}
+  }
   function cloudPull(cb){
     if(!cloud.enabled||!cloud.user){if(cb)cb();return;}
+    if(LS.get('ironlog_dirty')){cloudPushNow(cb);return;}
     cloud.client.from('ironlog_data').select('data').eq('user_id',cloud.user.id).maybeSingle().then(function(res){
       if(res.error){cloudSetStatus('error');if(cb)cb();return;}
       if(res.data&&res.data.data&&res.data.data.config){
@@ -410,11 +475,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function cloudPushNow(cb){
     if(!cloud.enabled||!cloud.user){if(cb)cb();return;}
     cloudSetStatus('saving');
-    cloud.client.from('ironlog_data').upsert({user_id:cloud.user.id,data:{config:state.config,sessions:state.sessions},updated_at:new Date().toISOString()}).then(function(res){cloudSetStatus(res.error?'error':'ok');if(cb)cb();},function(){cloudSetStatus('error');if(cb)cb();});
+    cloud.client.from('ironlog_data').upsert({user_id:cloud.user.id,data:{config:state.config,sessions:state.sessions},updated_at:new Date().toISOString()}).then(function(res){if(!res.error)LS.set('ironlog_dirty',false);cloudSetStatus(res.error?'error':'ok');if(cb)cb();},function(){cloudSetStatus('error');if(cb)cb();});
   }
   function cloudQueueSave(){
     if(!cloud.enabled||!cloud.user||cloud.applying)return;
     if(cloud.saveTimer)clearTimeout(cloud.saveTimer);
+    if(!navigator.onLine){updateSyncDot();return;}
     cloud.saveTimer=setTimeout(function(){cloudPushNow();},1200);
   }
   function cloudSignOut(){if(cloud.client)cloud.client.auth.signOut();cloud.user=null;cloudSetStatus('off');render();}
@@ -491,7 +557,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ---------- render root ---------- */
   function render(){
     document.getElementById('dateLabel').textContent=prettyDate(todayKey());
-    renderDayControls();renderPlateLoader();renderNav();
+    renderDayControls();renderPlateLoader();renderNav();updateSyncDot();
+    document.getElementById('mainContent').setAttribute('data-view',state.view);
     if(state.view==='log')renderLog();
     else if(state.view==='history')renderHistory();
     else if(state.view==='progress')renderProgress();
@@ -502,7 +569,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function renderDayControls(){
     var wrap=document.getElementById('dayControls');
     if(state.view!=='log'){wrap.style.display='none';return;}
-    wrap.style.display='block';
+    wrap.style.display='';
     var sch=state.config.schedule||{};
     var opts='';var schedTypes=[];
     scheduledWeekdays().forEach(function(w){
@@ -938,6 +1005,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   render();
   wireAuthOverlay();
   cloudStart();
+  function syncIfPending(){if(navigator.onLine&&cloud.user&&LS.get('ironlog_dirty'))cloudPushNow();else updateSyncDot();}
+  window.addEventListener('online',syncIfPending);
+  window.addEventListener('offline',function(){updateSyncDot();var el=document.getElementById('syncStatus');if(el)el.textContent=cloudStatusText();});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')syncIfPending();});
+  document.getElementById('syncDot').addEventListener('click',function(){
+    if(cloud.enabled&&!cloud.user){showSignIn();return;}
+    if(cloud.user&&navigator.onLine&&cloud.status==='error'){cloudPushNow();showToast('Retrying sync\u2026');return;}
+    showToast(cloudStatusText());
+  });
 })();
 </script>
 </body>
