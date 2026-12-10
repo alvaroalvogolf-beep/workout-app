@@ -382,6 +382,29 @@
   /* ===== add exercise for the day ===== */
   .add-day-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:1.5px dashed var(--steel);color:var(--steel);font-family:var(--font-display);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px;border-radius:var(--radius);padding:13px;margin:4px 0 18px;cursor:pointer;}
 
+
+  /* ===== programs ===== */
+  main[data-view="programs"]{max-width:760px;margin:0 auto;width:100%;}
+  .prog-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+  .prog-card h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .prog-meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;}
+  .prog-tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px;}
+  .prog-tag.fit{color:var(--steel);border-color:var(--steel);}
+  .prog-desc{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.4;}
+  .prog-days{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .prog-chip{font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;}
+  .prog-actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .prog-actions button,.prog-undo{background:var(--surface-2);border:1px solid var(--line);color:var(--chalk);font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:9px;padding:10px 12px;cursor:pointer;}
+  .prog-actions button.primary{background:var(--steel-dim);border-color:var(--steel);}
+  .prog-actions button.armed{background:rgba(248,113,113,.16);border-color:var(--danger);}
+  .prog-preview{margin:0 0 12px;display:grid;gap:8px;}
+  .prog-preview div{font-size:12.5px;color:var(--muted);line-height:1.45;}
+  .prog-preview b{color:var(--chalk);display:block;font-size:13px;}
+  .prog-build{display:grid;gap:8px;}
+  .prog-build .sched-row{margin:0;}
+  .prog-undo{width:100%;margin-bottom:12px;}
+  .prog-more>summary{cursor:pointer;color:var(--steel);font-weight:600;font-size:14px;margin:14px 2px 10px;}
+
   /* ===== drag wheel, glass popups ===== */
   .weight-input,.reps-input{touch-action:none;-webkit-user-select:none;user-select:none;}
   .weight-input:focus,.reps-input:focus{-webkit-user-select:text;user-select:text;}
@@ -536,6 +559,7 @@
         <div class="menu-panel" id="menuPanel" role="menu">
           <button class="nav-btn active" data-view="log" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg><span>Log</span></button>
           <button class="nav-btn" data-view="exercises" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Plan</span></button>
+          <button class="nav-btn" data-view="programs" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span>Programs</span></button>
           <button class="nav-btn" data-view="progress" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
           <button class="nav-btn" data-view="history" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></button>
           <button class="nav-btn" data-view="settings" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
@@ -570,7 +594,7 @@
   </div>
   <label id="hapticSwitch" aria-hidden="true" style="position:fixed;left:-300px;top:0;opacity:0;pointer-events:none;"><input type="checkbox" switch tabindex="-1"></label>
   <div class="done-glow" id="doneGlow" aria-hidden="true"></div>
-  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="Plan" title="Plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
+  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="Plan" title="Plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="programs" aria-label="Programs" title="Programs"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="top-ico" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -593,6 +617,7 @@
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="i-glass" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/></symbol>
 </defs></svg>
@@ -972,11 +997,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if(state.view==='history')renderHistory();
     else if(state.view==='progress')renderProgress();
     else if(state.view==='exercises')renderPlanView();
+    else if(state.view==='programs')renderProgramsView();
     else renderSettingsView();
     decorate();
     syncWake();
   }
-  var VIEW_LABELS={log:'Log',history:'History',progress:'Progress',exercises:'Plan',settings:'Settings'};
+  var VIEW_LABELS={log:'Log',history:'History',progress:'Progress',exercises:'Plan',programs:'Programs',settings:'Settings'};
   document.getElementById('sideNav').addEventListener('click',function(e){var b=e.target.closest('.top-ico');if(!b)return;var v=b.getAttribute('data-view');if(v!==state.view){state.view=v;state.editing=null;render();window.scrollTo(0,0);}});
   function renderNav(){document.querySelectorAll('.nav-btn,.top-ico').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===state.view);});var c=document.getElementById('menuCurrent');if(c)c.textContent=VIEW_LABELS[state.view]||'';}
 
@@ -1736,6 +1762,165 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   },true);
   window.addEventListener('scroll',gClose,{passive:true});window.addEventListener('resize',gClose);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')gClose();});
+
+
+  /* ---------- programs (templates) ---------- */
+  // slot: [muscle, full gym, dumbbells only, bodyweight]  (null = skipped for that equipment)
+  var SLOTS={
+    benchP:['Chest','Bench Press (Barbell)','Bench Press (Dumbbell)','Push-Up'],
+    incP:['Chest','Incline Bench Press (Dumbbell)','Incline Bench Press (Dumbbell)','Feet-Elevated Push-Up'],
+    chestM:['Chest','Chest Press (Machine)','Floor Press (Dumbbell)','Decline Push-Up'],
+    fly:['Chest','Pec Deck (Machine)','Chest Fly (Dumbbell)','Wide Push-Up'],
+    ohp:['Shoulders','Seated Overhead Press (Dumbbell)','Seated Overhead Press (Dumbbell)','Pike Push-Up'],
+    lat:['Shoulders','Lateral Raise (Machine)','Lateral Raise (Dumbbell)',null],
+    rear:['Shoulders','Reverse Pec Deck (Machine)','Rear Delt Fly (Dumbbell)',null],
+    shrug:['Shoulders','Shrug (Dumbbell)','Shrug (Dumbbell)',null],
+    triPush:['Arms','Triceps Pushdown (Cable - Straight Bar)','Skullcrusher (Dumbbell)','Triceps Dip (Bodyweight)'],
+    triOver:['Arms','Overhead Triceps Extension (Cable)','Overhead Triceps Extension (Dumbbell)','Close-Grip Push-Up'],
+    skull:['Arms','Skullcrusher (Dumbbell)','Skullcrusher (Dumbbell)',null],
+    pulldown:['Back','Lat Pulldown (Cable)','Pullover (Dumbbell)','Pull-Up'],
+    row:['Back','Seated Row (Machine)','Bent Over One Arm Row (Dumbbell)','Inverted Row'],
+    row2:['Back','Bent Over One Arm Row (Dumbbell)','Bent Over One Arm Row (Dumbbell)',null],
+    curl:['Arms','Incline Curl (Dumbbell)','Incline Curl (Dumbbell)','Chin-Up'],
+    curl2:['Arms','Preacher Curl (Dumbbell)','Hammer Curl (Dumbbell)',null],
+    squat:['Legs','Squat (Barbell)','Goblet Squat (Dumbbell)','Bodyweight Squat'],
+    legPress:['Legs','Leg Press','Bulgarian Split Squat (Dumbbell)','Reverse Lunge'],
+    legExt:['Legs','Leg Extension (Machine)','Reverse Lunge (Dumbbell)','Wall Sit'],
+    rdl:['Legs','Romanian Deadlift (Dumbbell)','Romanian Deadlift (Dumbbell)','Single-Leg Glute Bridge'],
+    legCurl:['Legs','Lying Leg Curl (Machine)','Stiff-Leg Deadlift (Dumbbell)','Nordic Curl'],
+    hipThrust:['Legs','Hip Thrust (Barbell)','Hip Thrust (Dumbbell)','Glute Bridge'],
+    adductor:['Legs','Hip Adductor (Machine)',null,null],
+    calf:['Legs','Standing Calf Raise (Machine)','Standing Calf Raise (Dumbbell)','Calf Raise (Bodyweight)'],
+    crunch:['Core','Cable Crunch','Crunch','Plank'],
+    legRaise:['Core','Hanging Leg Raise','Hanging Leg Raise','Lying Leg Raise']
+  };
+  var BLOCKS={
+    push:['Push',[['benchP',3],['incP',3],['fly',2],['ohp',3],['lat',3],['triPush',3],['triOver',2]]],
+    pull:['Pull',[['pulldown',3],['row',3],['row2',3],['rear',2],['curl',3],['curl2',2],['shrug',2]]],
+    legs:['Legs',[['squat',3],['legPress',3],['legExt',3],['rdl',3],['legCurl',3],['calf',3]]],
+    upA:['Upper A',[['benchP',3],['row',3],['ohp',2],['pulldown',3],['lat',2],['curl',2],['triPush',2]]],
+    upB:['Upper B',[['incP',3],['row2',3],['fly',2],['pulldown',3],['rear',2],['curl2',2],['triOver',2]]],
+    loA:['Lower A',[['squat',3],['rdl',3],['legExt',2],['legCurl',2],['calf',3],['crunch',2]]],
+    loB:['Lower B',[['legPress',3],['hipThrust',3],['legCurl',3],['adductor',2],['calf',3],['legRaise',2]]],
+    fbA:['Full body A',[['squat',3],['benchP',3],['row',3],['ohp',2],['curl',2],['triPush',2]]],
+    fbB:['Full body B',[['rdl',3],['incP',3],['pulldown',3],['lat',2],['legExt',2],['crunch',2]]],
+    fbC:['Full body C',[['legPress',3],['chestM',3],['row2',3],['lat',3],['legCurl',2],['curl2',2],['triOver',2]]],
+    cb:['Chest and back',[['benchP',4],['incP',3],['fly',3],['pulldown',4],['row',3],['row2',3]]],
+    sa:['Shoulders and arms',[['ohp',4],['lat',3],['rear',3],['curl',3],['curl2',3],['triPush',3],['skull',3]]],
+    chest:['Chest',[['benchP',4],['incP',3],['chestM',3],['fly',3],['triPush',2]]],
+    back:['Back',[['pulldown',4],['row',3],['row2',3],['rear',3],['shrug',3]]],
+    shoulders:['Shoulders',[['ohp',4],['lat',4],['rear',3],['shrug',3],['crunch',2]]],
+    arms:['Arms',[['curl',3],['curl2',3],['triPush',3],['skull',3],['triOver',2]]],
+    torso:['Torso',[['benchP',3],['incP',2],['row',3],['pulldown',3],['ohp',2],['lat',2],['rear',2]]],
+    limbs:['Limbs',[['squat',3],['rdl',3],['legPress',2],['legCurl',2],['curl',3],['triPush',3],['calf',3]]],
+    upPow:['Upper power',[['benchP',4],['row',4],['ohp',3],['pulldown',3],['curl',2],['skull',2]]],
+    loPow:['Lower power',[['squat',4],['rdl',3],['legPress',3],['legCurl',3],['calf',4]]],
+    upHyp:['Upper hypertrophy',[['incP',4],['row2',3],['fly',3],['lat',4],['curl',3],['triOver',3]]],
+    loHyp:['Lower hypertrophy',[['legPress',4],['hipThrust',3],['legExt',3],['legCurl',3],['calf',4],['crunch',3]]],
+    bsh:['Back and shoulders',[['pulldown',4],['row',3],['rear',3],['lat',4],['shrug',3]]],
+    ca:['Chest and arms',[['incP',4],['fly',3],['chestM',3],['curl',3],['triPush',3],['skull',2]]]
+  };
+  var PROGRAMS=[
+    {id:'fb2',name:'Full body, 2 days',n:2,level:'Beginner',desc:'Two full-body sessions a week. The simplest way to train every muscle twice when time is short.',cycle:['fbA','fbB']},
+    {id:'fb3',name:'Full body, 3 days',n:3,level:'Beginner',desc:'Three alternating full-body workouts with a rest day between. Good for building a base and learning the lifts.',cycle:['fbA','fbB','fbC']},
+    {id:'ulf3',name:'Upper / Lower / Full',n:3,level:'Beginner to intermediate',desc:'One upper day, one lower day and one full-body day. Every muscle about twice a week on three days.',cycle:['upA','loA','fbB']},
+    {id:'ppl3',name:'Push / Pull / Legs',n:3,level:'Intermediate',desc:'Classic three-day split: pushing muscles, pulling muscles, then legs. Each muscle once a week.',cycle:['push','pull','legs']},
+    {id:'arn3',name:'Arnold split, 3 days',n:3,level:'Intermediate',desc:'Chest and back, shoulders and arms, legs. The classic Schwarzenegger pairing of opposing muscles. Each muscle once a week.',cycle:['cb','sa','legs']},
+    {id:'ul4',name:'Upper / Lower, 4 days',n:4,level:'Beginner to intermediate',desc:'Two upper and two lower days a week. Every muscle twice, with a balance of volume and recovery.',cycle:['upA','loA','upB','loB']},
+    {id:'pp4',name:'Push / Pull, 4 days',n:4,level:'Intermediate',desc:'Push and pull days twice each, with leg work split across them. Upper-body focus.',cycle:['push','pull','upB','loA']},
+    {id:'tl4',name:'Torso / Limbs, 4 days',n:4,level:'Intermediate',desc:'A torso day and a limbs day, repeated. Chest, back and shoulders together, arms and legs together.',cycle:['torso','limbs','torso','limbs']},
+    {id:'phul4',name:'PHUL, 4 days',n:4,level:'Intermediate',desc:'Power Hypertrophy Upper Lower: a heavy upper and lower day, then a higher-rep upper and lower day.',cycle:['upPow','loPow','upHyp','loHyp']},
+    {id:'ulppl5',name:'ULPPL, 5 days',n:5,level:'Intermediate to advanced',desc:'Upper, Lower, Push, Pull, Legs. Combines an upper/lower start with a push/pull/legs finish. Most muscles about twice a week.',cycle:[['upA','Upper'],['loA','Lower'],'push','pull','legs']},
+    {id:'bro5',name:'Bro split, 5 days',n:5,level:'Intermediate to advanced',desc:'One muscle group per day: chest, back, shoulders, arms, legs. High volume per muscle, once a week.',cycle:['chest','back','shoulders','arms','legs']},
+    {id:'phat5',name:'PHAT, 5 days',n:5,level:'Advanced',desc:'Two power days (upper, lower) followed by three hypertrophy days (back and shoulders, legs, chest and arms).',cycle:['upPow','loPow','bsh','loHyp','ca']},
+    {id:'ppl6',name:'Push / Pull / Legs, 6 days',n:6,level:'Intermediate to advanced',desc:'The PPL split run twice a week. Every muscle twice, with one rest day.',cycle:['push','pull','legs','push','pull','legs']},
+    {id:'arn6',name:'Arnold split, 6 days',n:6,level:'Advanced',desc:'The Arnold split twice a week: chest and back, shoulders and arms, legs, twice. High volume, every muscle twice.',cycle:['cb','sa','legs','cb','sa','legs']},
+    {id:'ulul6',name:'Upper / Lower, 6 days',n:6,level:'Advanced',desc:'Upper and lower days alternating three times a week, with different exercise variations (A and B).',cycle:['upA','loA','upB','loB','fbA','fbB']}
+  ];
+  var PROG_PAT={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
+  var progUi={days:4,eq:'gym',open:null,armed:null,custom:null};
+  function normCycle(c){return c.map(function(x){return typeof x==='string'?[x,BLOCKS[x][0]]:x;});}
+  function buildDay(key,eq){
+    var out=[],seen={};var col=eq==='gym'?1:(eq==='db'?2:3);
+    BLOCKS[key][1].forEach(function(s){
+      var sl=SLOTS[s[0]];var name=sl[col];if(!name||seen[name])return;seen[name]=true;
+      var it={name:name,sets:s[1],muscle:sl[0],note:'',subs:[]};var ok=SUBS[it.muscle]||[];
+      for(var q=0;q<SUB_SEED.length;q++){if(SUB_SEED[q][0].test(name)){it.subs=SUB_SEED[q][1].filter(function(x){return ok.indexOf(x)>-1;});break;}}
+      out.push(it);
+    });
+    return out;
+  }
+  function progWeekdayLabel(n,i){var w=WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]];return w;}
+  function progCard(pr,fits){
+    var cyc=normCycle(pr.cycle);var open=progUi.open===pr.id;var armed=progUi.armed===pr.id;var seen={};
+    var chips=cyc.map(function(c,i){return '<span class="prog-chip">'+esc(progWeekdayLabel(pr.n,i).slice(0,3))+' &middot; '+esc(c[1])+'</span>';}).join('');
+    var prev='';
+    if(open){prev='<div class="prog-preview">';cyc.forEach(function(c){if(seen[c[1]])return;seen[c[1]]=true;var ex=buildDay(c[0],progUi.eq);prev+='<div><b>'+esc(c[1])+'</b>'+ex.map(function(x){return esc(x.name)+' &times; '+x.sets;}).join('<br>')+'</div>';});prev+='</div>';}
+    return '<div class="prog-card"><h3>'+esc(pr.name)+'</h3><div class="prog-meta"><span class="prog-tag'+(fits?' fit':'')+'">'+pr.n+' days / week</span><span class="prog-tag">'+esc(pr.level)+'</span></div>'+
+      '<p class="prog-desc">'+esc(pr.desc)+'</p><div class="prog-days">'+chips+'</div>'+prev+
+      '<div class="prog-actions"><button type="button" data-prog-preview="'+pr.id+'">'+(open?'Hide exercises':'View exercises')+'</button>'+
+      '<button type="button" class="primary'+(armed?' armed':'')+'" data-prog-use="'+pr.id+'">'+(armed?'Tap again to replace plan':'Use as my plan')+'</button>'+
+      '<button type="button" data-prog-add="'+pr.id+'">Add days to my plan</button></div></div>';
+  }
+  function progCustomDefault(n){var p=PROGRAMS.filter(function(x){return x.n===n;})[0];return p?normCycle(p.cycle).map(function(c){return c[0];}):[];}
+  function renderProgramsView(){
+    var main=document.getElementById('mainContent');var n=progUi.days;
+    if(!progUi.custom||progUi.custom.length!==n)progUi.custom=progCustomDefault(n);
+    var undo=LS.get('ironlog_plan_undo');
+    var html='';
+    if(undo)html+='<button type="button" class="prog-undo" data-prog-undo="1">Undo last plan change</button>';
+    html+='<div class="section-label">Training programs</div><div class="settings-group"><div class="panel-lbl">How many days a week do you train?</div>'+segHtml('data-prog-days',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']],String(n))+
+      '<div class="panel-lbl" style="margin-top:12px;">Equipment</div>'+segHtml('data-prog-eq',[['gym','Full gym'],['db','Dumbbells'],['bw','Bodyweight']],progUi.eq)+'</div>';
+    var fits=PROGRAMS.filter(function(p){return p.n===n;});var others=PROGRAMS.filter(function(p){return p.n!==n;});
+    html+='<div class="section-label">Best for '+n+' days</div>'+fits.map(function(p){return progCard(p,true);}).join('');
+    var keys=Object.keys(BLOCKS);
+    html+='<div class="section-label">Build your own</div><div class="settings-group"><div class="data-hint" style="margin-bottom:10px;">Pick a workout for each training day. Mix and match any blocks.</div><div class="prog-build">'+
+      progUi.custom.map(function(k,i){return '<div class="sched-row"><span class="sched-day">'+esc(progWeekdayLabel(n,i))+'</span><select class="sched-select" data-custom-slot="'+i+'">'+keys.map(function(b){return '<option value="'+b+'"'+(b===k?' selected':'')+'>'+esc(BLOCKS[b][0])+'</option>';}).join('')+'</select></div>';}).join('')+
+      '</div><div class="prog-actions" style="margin-top:12px;"><button type="button" class="primary'+(progUi.armed==='custom'?' armed':'')+'" data-custom-use="1">'+(progUi.armed==='custom'?'Tap again to replace plan':'Use as my plan')+'</button><button type="button" data-custom-add="1">Add days to my plan</button></div></div>';
+    html+='<details class="prog-more"><summary>Other programs ('+others.length+')</summary>'+others.map(function(p){return progCard(p,false);}).join('')+'</details>';
+    html+='<div class="data-hint" style="margin:8px 2px 24px;">General training templates, not medical advice. Adjust any exercise afterwards in Plan.</div>';
+    main.innerHTML=html;decorate();
+  }
+  function progApply(cyc,n,mode){
+    var cfg=state.config;
+    if(mode==='replace'){
+      LS.set('ironlog_plan_undo',{dayTypes:cfg.dayTypes,schedule:cfg.schedule,exercises:cfg.exercises});
+      var names=[],ex={},sch={};
+      cyc.forEach(function(c){if(names.indexOf(c[1])<0){names.push(c[1]);ex[c[1]]=buildDay(c[0],progUi.eq);}});
+      WEEKDAYS.forEach(function(w){sch[w]='';});
+      cyc.forEach(function(c,i){sch[WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]]]=c[1];});
+      cfg.dayTypes=names;cfg.exercises=ex;cfg.schedule=sch;
+      saveConfig();state.selectedDay=null;resolveDefaultDay();state.view='exercises';state.editing=null;
+      showToast('Plan replaced. You can undo in Programs.');render();window.scrollTo(0,0);
+    }else{
+      var added=0,seen={};
+      cyc.forEach(function(c){if(seen[c[1]])return;seen[c[1]]=true;var nm=c[1],k=2;while(cfg.dayTypes.indexOf(nm)>-1){nm=c[1]+' '+k;k++;}cfg.dayTypes.push(nm);cfg.exercises[nm]=buildDay(c[0],progUi.eq);added++;});
+      saveConfig();state.view='exercises';state.editing=null;showToast(added+' day'+(added===1?'':'s')+' added. Assign them in the weekly schedule.');render();window.scrollTo(0,0);
+    }
+  }
+  document.getElementById('mainContent').addEventListener('click',function(e){
+    if(state.view!=='programs')return;
+    var t=e.target.closest('button');if(!t)return;
+    var d;
+    if((d=t.getAttribute('data-prog-days'))){progUi.days=parseInt(d,10);progUi.custom=null;progUi.open=null;progUi.armed=null;renderProgramsView();return;}
+    if((d=t.getAttribute('data-prog-eq'))){progUi.eq=d;renderProgramsView();return;}
+    if((d=t.getAttribute('data-prog-preview'))){progUi.open=progUi.open===d?null:d;renderProgramsView();return;}
+    if(t.hasAttribute('data-prog-undo')){var u=LS.get('ironlog_plan_undo');if(u){state.config.dayTypes=u.dayTypes;state.config.schedule=u.schedule;state.config.exercises=u.exercises;LS.set('ironlog_plan_undo',null);saveConfig();state.selectedDay=null;resolveDefaultDay();showToast('Previous plan restored');render();}return;}
+    var id=t.getAttribute('data-prog-use')||t.getAttribute('data-prog-add');
+    if(id){var pr=PROGRAMS.filter(function(x){return x.id===id;})[0];if(!pr)return;
+      if(t.hasAttribute('data-prog-add')){progApply(normCycle(pr.cycle),pr.n,'add');return;}
+      if(progUi.armed===id){progUi.armed=null;progApply(normCycle(pr.cycle),pr.n,'replace');}else{progUi.armed=id;renderProgramsView();setTimeout(function(){if(progUi.armed===id){progUi.armed=null;if(state.view==='programs')renderProgramsView();}},4000);}
+      return;}
+    if(t.hasAttribute('data-custom-add')){progApply(progUi.custom.map(function(k){return [k,BLOCKS[k][0]];}),progUi.days,'add');return;}
+    if(t.hasAttribute('data-custom-use')){
+      if(progUi.armed==='custom'){progUi.armed=null;progApply(progUi.custom.map(function(k){return [k,BLOCKS[k][0]];}),progUi.days,'replace');}
+      else{progUi.armed='custom';renderProgramsView();setTimeout(function(){if(progUi.armed==='custom'){progUi.armed=null;if(state.view==='programs')renderProgramsView();}},4000);}
+    }
+  });
+  document.getElementById('mainContent').addEventListener('change',function(e){
+    var s=e.target.closest&&e.target.closest('[data-custom-slot]');if(!s||state.view!=='programs')return;
+    progUi.custom[parseInt(s.getAttribute('data-custom-slot'),10)]=s.value;
+  });
 
   /* ---------- top-level events ---------- */
   document.getElementById('dayControls').addEventListener('change',function(e){
