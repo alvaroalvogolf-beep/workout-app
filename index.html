@@ -848,6 +848,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(!cfg.unit)cfg.unit='kg';
     if(!cfg.customSubs||typeof cfg.customSubs!=='object')cfg.customSubs={};
     if(!Array.isArray(cfg.savedPlans))cfg.savedPlans=[];
+    if(!Array.isArray(cfg.planHistory))cfg.planHistory=[];
     if(!cfg.subsSeeded){
       Object.keys(cfg.exercises).forEach(function(day){cfg.exercises[day].forEach(function(it){
         if(it.subs.length||!it.muscle)return;var ok=SUBS[it.muscle]||[];
@@ -1389,6 +1390,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(sp.length){html+='<div style="margin-top:6px;">'+sp.map(function(x){var armL=state.armed['sp-load:'+x.id],armD=state.armed['sp-del:'+x.id];return '<div class="saved-plan"><div class="sp-name">'+esc(x.name)+'<span class="sp-meta">'+x.dayTypes.length+' day'+(x.dayTypes.length===1?'':'s')+' &middot; '+Object.keys(x.schedule||{}).filter(function(w){return x.schedule[w];}).length+' training days / week</span></div><div class="sp-actions"><button type="button" class="primary'+(armL?' armed':'')+'" data-sp-load="'+x.id+'">'+(armL?'Replace?':'Load')+'</button><button type="button" class="'+(armD?'armed':'')+'" data-sp-del="'+x.id+'" aria-label="Delete saved plan">'+(armD?'Sure?':ico('trash'))+'</button></div></div>';}).join('')+'</div>';}
     else html+='<div class="data-hint" style="margin-top:10px;">Save your current days, exercises and weekly schedule under a name, and load it again any time.</div>';
     html+='</div>';
+    var hs=state.config.planHistory||[];
+    if(hs.length){html+='<div class="section-label">Last used</div><div class="settings-group">'+hs.map(function(x,i){var armH=state.armed['hist:'+x.id];return '<div class="saved-plan"><div class="sp-name">'+esc(x.name)+'<span class="sp-meta">'+(i===0?'Active now &middot; changed to it '+histDate(x.ts):'Changed away from it '+histDate(x.ts))+'</span></div><div class="sp-actions">'+(i===0?'':'<button type="button" class="primary'+(armH?' armed':'')+'" data-hist-load="'+x.id+'">'+(armH?'Replace?':'Load')+'</button>')+'</div></div>';}).join('')+'</div>';}
     html+='<div class="plan-top"><div class="plan-sec"><div class="section-label">Weekly schedule</div><div class="settings-group">';
     WEEKDAYS.forEach(function(w){
       var cur=sch[w]||'';
@@ -1793,7 +1796,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 
   /* ---------- plan: saved plans, delete / add day, undo ---------- */
-  function planSnapshot(){var c=state.config;LS.set('ironlog_plan_undo',JSON.parse(JSON.stringify({dayTypes:c.dayTypes,schedule:c.schedule,exercises:c.exercises})));}
+  function planSnapshot(){var c=state.config;LS.set('ironlog_plan_undo',JSON.parse(JSON.stringify({dayTypes:c.dayTypes,schedule:c.schedule,exercises:c.exercises,planHistory:c.planHistory||[]})));}
+  function planUndo(){var u=LS.get('ironlog_plan_undo');if(!u)return;var c=state.config;c.dayTypes=u.dayTypes;c.schedule=u.schedule;c.exercises=u.exercises;if(u.planHistory)c.planHistory=u.planHistory;LS.set('ironlog_plan_undo',null);planAfterChange('Previous plan restored');}
+  function planClone(){var c=state.config;return JSON.parse(JSON.stringify({dayTypes:c.dayTypes,schedule:c.schedule,exercises:c.exercises}));}
+  function histBefore(){var c=state.config;if(!c.planHistory.length)c.planHistory.push({id:'h'+Date.now().toString(36),name:'Previous plan',ts:Date.now(),snap:planClone()});else{c.planHistory[0].snap=planClone();c.planHistory[0].ts=Date.now();}}
+  function histAfter(name){var c=state.config;c.planHistory=c.planHistory.filter(function(x,i){return i===0?true:x.name!==name;});
+    if(c.planHistory[0]&&c.planHistory[0].name===name)c.planHistory.shift();
+    c.planHistory.unshift({id:'h'+Date.now().toString(36),name:name,ts:Date.now(),snap:planClone()});c.planHistory=c.planHistory.slice(0,5);}
+  function histDate(ts){return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
   function planAfterChange(msg){saveConfig();state.selectedDay=null;state.editEx=null;resolveDefaultDay();if(msg)showToast(msg);render();}
   function armOnce(key){state.armed[key]=true;render();setTimeout(function(){if(state.armed[key]){state.armed[key]=false;if(state.view==='exercises')render();}},4000);}
   function planWire(){}
@@ -1801,7 +1811,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     {
       if(state.view!=='exercises')return;
       var t=e.target.closest('button');if(!t)return;var c=state.config,d;
-      if(t.hasAttribute('data-plan-undo')){var u=LS.get('ironlog_plan_undo');if(u){c.dayTypes=u.dayTypes;c.schedule=u.schedule;c.exercises=u.exercises;LS.set('ironlog_plan_undo',null);planAfterChange('Previous plan restored');}return;}
+      if(t.hasAttribute('data-plan-undo')){planUndo();return;}
+      if((d=t.getAttribute('data-hist-load'))){
+        if(state.armed['hist:'+d]){state.armed['hist:'+d]=false;var hx=c.planHistory.filter(function(y){return y.id===d;})[0];if(!hx||!hx.snap)return;planSnapshot();histBefore();
+          c.dayTypes=JSON.parse(JSON.stringify(hx.snap.dayTypes));c.schedule=JSON.parse(JSON.stringify(hx.snap.schedule));c.exercises=JSON.parse(JSON.stringify(hx.snap.exercises));histAfter(hx.name);planAfterChange('Loaded "'+hx.name+'". You can undo it.');}
+        else armOnce('hist:'+d);return;}
       if(t.hasAttribute('data-sp-save')){
         var inp=document.getElementById('spName');var name=(inp.value||'').trim();if(!name){showToast('Give the plan a name first');inp.focus();return;}
         var snap=JSON.parse(JSON.stringify({dayTypes:c.dayTypes,schedule:c.schedule,exercises:c.exercises}));
@@ -1810,8 +1824,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         else{c.savedPlans.push({id:'p'+Date.now().toString(36),name:name,ts:Date.now(),dayTypes:snap.dayTypes,schedule:snap.schedule,exercises:snap.exercises});showToast('Plan saved');}
         saveConfig();render();return;}
       if((d=t.getAttribute('data-sp-load'))){
-        if(state.armed['sp-load:'+d]){state.armed['sp-load:'+d]=false;var x=c.savedPlans.filter(function(y){return y.id===d;})[0];if(!x)return;planSnapshot();
-          c.dayTypes=JSON.parse(JSON.stringify(x.dayTypes));c.schedule=JSON.parse(JSON.stringify(x.schedule));c.exercises=JSON.parse(JSON.stringify(x.exercises));planAfterChange('Loaded "'+x.name+'". You can undo it.');}
+        if(state.armed['sp-load:'+d]){state.armed['sp-load:'+d]=false;var x=c.savedPlans.filter(function(y){return y.id===d;})[0];if(!x)return;planSnapshot();histBefore();
+          c.dayTypes=JSON.parse(JSON.stringify(x.dayTypes));c.schedule=JSON.parse(JSON.stringify(x.schedule));c.exercises=JSON.parse(JSON.stringify(x.exercises));histAfter(x.name);planAfterChange('Loaded "'+x.name+'". You can undo it.');}
         else armOnce('sp-load:'+d);return;}
       if((d=t.getAttribute('data-sp-del'))){
         if(state.armed['sp-del:'+d]){state.armed['sp-del:'+d]=false;c.savedPlans=c.savedPlans.filter(function(y){return y.id!==d;});saveConfig();showToast('Saved plan deleted');render();}
@@ -1903,7 +1917,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     {id:'ulul6',name:'Upper / Lower, 6 days',n:6,level:'Advanced',desc:'Upper and lower days alternating three times a week, with different exercise variations (A and B).',cycle:['upA','loA','upB','loB','fbA','fbB']}
   ];
   var PROG_PAT={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
-  var progUi={days:4,eq:'gym',open:null,armed:null,custom:null};
+  var PROG_LV={fb2:'b',fb3:'b',ulf3:'bi',ppl3:'i',arn3:'i',ul4:'bi',pp4:'i',tl4:'i',phul4:'i',ulppl5:'ia',bro5:'ia',phat5:'a',ppl6:'ia',arn6:'a',ulul6:'a'};
+  var progUi={days:4,eq:'gym',lv:{},open:null,armed:null,custom:null};
+  function progLvOk(p){var sel=Object.keys(progUi.lv).filter(function(k){return progUi.lv[k];});if(!sel.length)return true;var m=PROG_LV[p.id]||'';return sel.some(function(k){return m.indexOf(k)>-1;});}
   function normCycle(c){return c.map(function(x){return typeof x==='string'?[x,BLOCKS[x][0]]:x;});}
   function buildDay(key,eq){
     var out=[],seen={};var col=eq==='gym'?1:(eq==='db'?2:3);
@@ -1925,7 +1941,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<p class="prog-desc">'+esc(pr.desc)+'</p><div class="prog-days">'+chips+'</div>'+prev+
       '<div class="prog-actions"><button type="button" data-prog-preview="'+pr.id+'">'+(open?'Hide exercises':'View exercises')+'</button>'+
       '<button type="button" class="primary'+(armed?' armed':'')+'" data-prog-use="'+pr.id+'">'+(armed?'Tap again to replace plan':'Use as my plan')+'</button>'+
-      '<button type="button" data-prog-add="'+pr.id+'">Add days to my plan</button></div></div>';
+      '</div></div>';
   }
   function progCustomDefault(n){var p=PROGRAMS.filter(function(x){return x.n===n;})[0];return p?normCycle(p.cycle).map(function(c){return c[0];}):[];}
   function renderProgramsView(){
@@ -1935,33 +1951,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var html='';
     if(undo)html+='<button type="button" class="prog-undo" data-prog-undo="1">Undo last plan change</button>';
     html+='<div class="section-label">Training programs</div><div class="settings-group"><div class="panel-lbl">How many days a week do you train?</div>'+segHtml('data-prog-days',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6']],String(n))+
-      '<div class="panel-lbl" style="margin-top:12px;">Equipment</div>'+segHtml('data-prog-eq',[['gym','Full gym'],['db','Dumbbells'],['bw','Bodyweight']],progUi.eq)+'</div>';
-    var fits=PROGRAMS.filter(function(p){return p.n===n;});var others=PROGRAMS.filter(function(p){return p.n!==n;});
-    html+='<div class="section-label">Best for '+n+' days</div>'+fits.map(function(p){return progCard(p,true);}).join('');
+      '<div class="panel-lbl" style="margin-top:12px;">Equipment</div>'+segHtml('data-prog-eq',[['gym','Full gym'],['db','Dumbbells'],['bw','Bodyweight']],progUi.eq)+
+      '<div class="panel-lbl" style="margin-top:12px;">Level &mdash; pick one or more</div><div class="unit-toggle">'+[['b','Beginner'],['i','Intermediate'],['a','Advanced']].map(function(o){return '<button type="button" class="unit-btn'+(progUi.lv[o[0]]?' active':'')+'" data-prog-lv="'+o[0]+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+    var fits=PROGRAMS.filter(function(p){return p.n===n&&progLvOk(p);});var others=PROGRAMS.filter(function(p){return p.n!==n&&progLvOk(p);});
+    html+='<div class="section-label">Best for '+n+' days</div>'+(fits.length?fits.map(function(p){return progCard(p,true);}).join(''):'<div class="data-hint" style="margin:0 2px 12px;">No program for '+n+' days at this level. Try another level, or build your own below.</div>');
     var keys=Object.keys(BLOCKS);
     html+='<div class="section-label">Build your own</div><div class="settings-group"><div class="data-hint" style="margin-bottom:10px;">Pick a workout for each training day. Mix and match any blocks.</div><div class="prog-build">'+
       progUi.custom.map(function(k,i){return '<div class="sched-row"><span class="sched-day">'+esc(progWeekdayLabel(n,i))+'</span><select class="sched-select" data-custom-slot="'+i+'">'+keys.map(function(b){return '<option value="'+b+'"'+(b===k?' selected':'')+'>'+esc(BLOCKS[b][0])+'</option>';}).join('')+'</select></div>';}).join('')+
-      '</div><div class="prog-actions" style="margin-top:12px;"><button type="button" class="primary'+(progUi.armed==='custom'?' armed':'')+'" data-custom-use="1">'+(progUi.armed==='custom'?'Tap again to replace plan':'Use as my plan')+'</button><button type="button" data-custom-add="1">Add days to my plan</button></div></div>';
-    html+='<details class="prog-more"><summary>Other programs ('+others.length+')</summary>'+others.map(function(p){return progCard(p,false);}).join('')+'</details>';
+      '</div><div class="prog-actions" style="margin-top:12px;"><button type="button" class="primary'+(progUi.armed==='custom'?' armed':'')+'" data-custom-use="1">'+(progUi.armed==='custom'?'Tap again to replace plan':'Use as my plan')+'</button></div></div>';
+    if(others.length)html+='<details class="prog-more"><summary>Other programs ('+others.length+')</summary>'+others.map(function(p){return progCard(p,false);}).join('')+'</details>';
     html+='<div class="data-hint" style="margin:8px 2px 24px;">General training templates, not medical advice. Adjust any exercise afterwards in Plan.</div>';
     main.innerHTML=html;decorate();
   }
-  function progApply(cyc,n,mode){
+  function progApply(cyc,n,name){
     var cfg=state.config;
-    if(mode==='replace'){
-      LS.set('ironlog_plan_undo',{dayTypes:cfg.dayTypes,schedule:cfg.schedule,exercises:cfg.exercises});
-      var names=[],ex={},sch={};
-      cyc.forEach(function(c){if(names.indexOf(c[1])<0){names.push(c[1]);ex[c[1]]=buildDay(c[0],progUi.eq);}});
-      WEEKDAYS.forEach(function(w){sch[w]='';});
-      cyc.forEach(function(c,i){sch[WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]]]=c[1];});
-      cfg.dayTypes=names;cfg.exercises=ex;cfg.schedule=sch;
-      saveConfig();state.selectedDay=null;resolveDefaultDay();state.view='exercises';state.editing=null;
-      showToast('Plan replaced. You can undo in Programs.');render();window.scrollTo(0,0);
-    }else{
-      var added=0,seen={};
-      cyc.forEach(function(c){if(seen[c[1]])return;seen[c[1]]=true;var nm=c[1],k=2;while(cfg.dayTypes.indexOf(nm)>-1){nm=c[1]+' '+k;k++;}cfg.dayTypes.push(nm);cfg.exercises[nm]=buildDay(c[0],progUi.eq);added++;});
-      saveConfig();state.view='exercises';state.editing=null;showToast(added+' day'+(added===1?'':'s')+' added. Assign them in the weekly schedule.');render();window.scrollTo(0,0);
-    }
+    planSnapshot();histBefore();
+    var names=[],ex={},sch={};
+    cyc.forEach(function(c){if(names.indexOf(c[1])<0){names.push(c[1]);ex[c[1]]=buildDay(c[0],progUi.eq);}});
+    WEEKDAYS.forEach(function(w){sch[w]='';});
+    cyc.forEach(function(c,i){sch[WEEKDAYS[(PROG_PAT[n]||PROG_PAT[4])[i]]]=c[1];});
+    cfg.dayTypes=names;cfg.exercises=ex;cfg.schedule=sch;
+    histAfter(name);
+    saveConfig();state.selectedDay=null;resolveDefaultDay();state.view='exercises';state.editing=null;
+    showToast('Plan replaced. You can undo it in Plan.');render();window.scrollTo(0,0);
   }
   document.getElementById('mainContent').addEventListener('click',function(e){
     if(state.view!=='programs')return;
@@ -1970,15 +1982,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if((d=t.getAttribute('data-prog-days'))){progUi.days=parseInt(d,10);progUi.custom=null;progUi.open=null;progUi.armed=null;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-eq'))){progUi.eq=d;renderProgramsView();return;}
     if((d=t.getAttribute('data-prog-preview'))){progUi.open=progUi.open===d?null:d;renderProgramsView();return;}
-    if(t.hasAttribute('data-prog-undo')){var u=LS.get('ironlog_plan_undo');if(u){state.config.dayTypes=u.dayTypes;state.config.schedule=u.schedule;state.config.exercises=u.exercises;LS.set('ironlog_plan_undo',null);saveConfig();state.selectedDay=null;resolveDefaultDay();showToast('Previous plan restored');render();}return;}
-    var id=t.getAttribute('data-prog-use')||t.getAttribute('data-prog-add');
+    if((d=t.getAttribute('data-prog-lv'))){progUi.lv[d]=!progUi.lv[d];renderProgramsView();return;}
+    if(t.hasAttribute('data-prog-undo')){planUndo();return;}
+    var id=t.getAttribute('data-prog-use');
     if(id){var pr=PROGRAMS.filter(function(x){return x.id===id;})[0];if(!pr)return;
-      if(t.hasAttribute('data-prog-add')){progApply(normCycle(pr.cycle),pr.n,'add');return;}
-      if(progUi.armed===id){progUi.armed=null;progApply(normCycle(pr.cycle),pr.n,'replace');}else{progUi.armed=id;renderProgramsView();setTimeout(function(){if(progUi.armed===id){progUi.armed=null;if(state.view==='programs')renderProgramsView();}},4000);}
+      if(progUi.armed===id){progUi.armed=null;progApply(normCycle(pr.cycle),pr.n,pr.name);}else{progUi.armed=id;renderProgramsView();setTimeout(function(){if(progUi.armed===id){progUi.armed=null;if(state.view==='programs')renderProgramsView();}},4000);}
       return;}
-    if(t.hasAttribute('data-custom-add')){progApply(progUi.custom.map(function(k){return [k,BLOCKS[k][0]];}),progUi.days,'add');return;}
     if(t.hasAttribute('data-custom-use')){
-      if(progUi.armed==='custom'){progUi.armed=null;progApply(progUi.custom.map(function(k){return [k,BLOCKS[k][0]];}),progUi.days,'replace');}
+      if(progUi.armed==='custom'){progUi.armed=null;progApply(progUi.custom.map(function(k){return [k,BLOCKS[k][0]];}),progUi.days,'Custom plan');}
       else{progUi.armed='custom';renderProgramsView();setTimeout(function(){if(progUi.armed==='custom'){progUi.armed=null;if(state.view==='programs')renderProgramsView();}},4000);}
     }
   });
