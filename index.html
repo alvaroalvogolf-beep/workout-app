@@ -380,6 +380,8 @@
   /* ===== add exercise for the day ===== */
   .add-day-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:1.5px dashed var(--steel);color:var(--steel);font-family:var(--font-display);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:13px;border-radius:var(--radius);padding:13px;margin:4px 0 18px;cursor:pointer;}
   .add-day-btn .ico{width:17px;height:17px;}
+  html[data-theme] .add-day-btn,html[data-glass="1"][data-theme] .add-day-btn{border:1px solid var(--line) !important;border-style:solid !important;background:var(--surface-2) !important;color:var(--chalk) !important;box-shadow:none !important;outline:none !important;}
+  html[data-theme] .add-day-btn::before,html[data-theme] .add-day-btn::after{display:none !important;}
   .add-day{margin:4px 0 18px;}
   .add-day-row{display:flex;gap:6px;}
   .add-day-row input:first-child{flex:1;min-width:0;}
@@ -443,7 +445,7 @@
   .sync-dot{display:none !important;}
   #app{padding-right:max(0px,calc(50px - var(--safe-r,0px)));}
   .menu-wrap .menu-current{display:block !important;}
-  .side-nav{position:fixed;right:max(6px,calc(var(--safe-r,0px) / 2 - 27px));bottom:calc(22px + var(--safe-b,0px));z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .side-nav{position:fixed;right:max(6px,calc(var(--safe-r,0px) / 2 - 27px));bottom:calc(22px + var(--safe-b,0px) + var(--rest-h,0px));transition:bottom .2s;z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;}
   .side-pill,.side-set,.side-off{background:var(--surface);border:1px solid var(--line);}
   .side-pill{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:28px;}
   .side-set{padding:5px;border-radius:50%;}
@@ -1517,6 +1519,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(restState.remaining>0){t.textContent=fmt(restState.remaining);lbl.textContent='Rest';bar.classList.remove('done');}
     else{t.textContent='0:00';lbl.textContent='Rest complete';bar.classList.add('done');}
   }
+  function layoutRest(){
+    var bar=document.getElementById('restBar');var on=bar.classList.contains('show');
+    document.documentElement.style.setProperty('--rest-h',on?(bar.offsetHeight+6)+'px':'0px');
+    if(!on)return;
+    var vv=window.visualViewport;var vh=vv?vv.height+vv.offsetTop:window.innerHeight;
+    bar.style.bottom='auto';bar.style.top=Math.max(0,vh-bar.offsetHeight)+'px';
+  }
+  new MutationObserver(layoutRest).observe(document.getElementById('restBar'),{attributes:true,attributeFilter:['class']});
+  window.addEventListener('scroll',layoutRest,{passive:true});window.addEventListener('resize',layoutRest);
+  if(window.visualViewport){window.visualViewport.addEventListener('scroll',layoutRest);window.visualViewport.addEventListener('resize',layoutRest);}
   function restTick(){
     restState.remaining=Math.max(0,Math.ceil((restState.endAt-Date.now())/1000));updateRestBar();
     if(restState.remaining<=0){
@@ -1543,14 +1555,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ---------- rest-over alert: sound + vibration (each can be switched off in Settings) ---------- */
   var audioCtx=null;
   function ensureAudio(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}catch(e){return null;}}
-  ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(prefs&&prefs.sound)ensureAudio();},{passive:true});});
+  ['pointerdown','touchstart','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,function(){if(prefs&&prefs.sound)ensureAudio();},{passive:true});});
   function playBeeps(){
-    var ctx=ensureAudio();if(!ctx)return;var t=ctx.currentTime+0.02;
+    var ctx=ensureAudio();if(!ctx)return;
+    function go(){var t=ctx.currentTime+0.02;
     [0,0.28,0.56].forEach(function(off,i){
       var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=(i===2?1175:880);o.connect(g);g.connect(ctx.destination);
       g.gain.setValueAtTime(0.0001,t+off);g.gain.exponentialRampToValueAtTime(0.35,t+off+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+off+0.2);
       o.start(t+off);o.stop(t+off+0.22);
-    });
+    });}
+    if(ctx.state==='running')go();
+    else{try{ctx.close();}catch(e){}audioCtx=null;var c2=ensureAudio();if(!c2)return;ctx=c2;var r=c2.resume();if(r&&r.then)r.then(go,go);else go();}
   }
   function haptic(){
     var done=false;
