@@ -613,6 +613,24 @@
   .phase-add button{min-width:150px;height:42px;background:var(--steel-dim);border:1px solid var(--steel);color:var(--chalk);font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px;border-radius:10px;padding:0 18px;cursor:pointer;}
   html[data-glass="1"] .phase-add button{background:var(--steel-dim) !important;border-color:var(--steel) !important;}
   .phase-hint{color:var(--muted);font-size:12px;margin:0 0 10px;text-align:center;}
+
+  /* ===== unfolded / wide screens: one calm type scale (10 / 11 / 12 / 14) ===== */
+  @media (min-width:521px){
+    /* 10: micro tags */
+    .tag,.phase-pill,.exercise-muscle,.swapped-tag,.set-chip .stype{font-size:10px;}
+    /* 11: uppercase labels, buttons, hints */
+    .panel-lbl,.unit-btn,.log-note-btn,.add-set-btn,.phase-btn,.prog-tag,.add-day-btn,.danger-btn,.settings-group h3 .cnt,
+    .prog-actions button,.plan-sec button,.add-ex-row2 button,.swap-row button,.phase-add button,.ex-panel button,.data-hint,.sw-hint,.day-sum,.exercise-last,.ex-note-prev,.prog-hint,.prog-min{font-size:11px;}
+    /* 12: section headings, secondary text */
+    .section-label,.sched-day,.prog-chip,.stepper-row .lbl,.set-stepper .val,.glass-val,.sync-status,.set-chip,.empty-state p,.empty-state .eyebrow,.prog-desc{font-size:12px;}
+    .section-label{letter-spacing:.06em;}
+    /* 14: names and titles */
+    .exercise-name,.prog-card h3,.sw-text .lbl,.nm,.settings-group h3{font-size:14px;}
+    .settings-group h3{letter-spacing:.03em;}
+    .prog-card details summary{font-size:12px;}
+    .set-stepper button,.ex-edit-row .rm{font-size:14px;}
+    .x-sep{font-size:12px;}
+  }
 </style>
 </head>
 <body>
