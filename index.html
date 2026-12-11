@@ -638,6 +638,11 @@
   .bw-form{margin-top:0 !important;}
   @media (min-width:521px){.bw-val{font-size:12px;}.bw-more{font-size:11px;}}
   html[data-mode="basic"] .bb-only{display:none !important}
+  /* header: menu lines level with the logo/title, page name just below */
+  .menu-wrap{top:50%;bottom:auto;transform:translateY(-20px);z-index:30;}
+  .menu-wrap .menu-current{margin-top:-4px;}
+  .topbar-row{margin-bottom:24px;}
+  @media (min-width:600px) and (max-height:700px) and (orientation:landscape){.topbar-row{margin-bottom:18px;}}
 </style>
 </head>
 <body>
