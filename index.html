@@ -631,6 +631,12 @@
     .set-stepper button,.ex-edit-row .rm{font-size:14px;}
     .x-sep{font-size:12px;}
   }
+.bw-val{margin-left:auto;margin-right:10px;font-family:var(--font-mono);font-size:13px;color:var(--chalk);white-space:nowrap;}
+  .bw-d{font-style:normal;font-size:.85em;color:var(--muted);margin-left:4px;}
+  .bw-d.up{color:var(--bulk);}.bw-d.down{color:var(--cut);}
+  .bw-more{background:none;border:none;color:var(--steel);font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:6px 10px;}
+  .bw-form{margin-top:0 !important;}
+  @media (min-width:521px){.bw-val{font-size:12px;}.bw-more{font-size:11px;}}
 </style>
 </head>
 <body>
@@ -929,6 +935,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(!cfg.customSubs||typeof cfg.customSubs!=='object')cfg.customSubs={};
     if(!Array.isArray(cfg.savedPlans))cfg.savedPlans=[];
     if(!Array.isArray(cfg.planHistory))cfg.planHistory=[];
+    if(!Array.isArray(cfg.bodyweight))cfg.bodyweight=[];
+    cfg.bodyweight=cfg.bodyweight.filter(function(x){return x&&x.date&&x.kg>0;});
+    cfg.bodyweight.sort(function(a,b){return a.date<b.date?-1:1;});
     if(!cfg.subsSeeded){
       Object.keys(cfg.exercises).forEach(function(day){cfg.exercises[day].forEach(function(it){
         if(it.subs.length||!it.muscle)return;var ok=SUBS[it.muscle]||[];
@@ -1350,9 +1359,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var yTop='<text x="2" y="'+(padT+6)+'" fill="var(--muted)" font-size="9">'+N(max)+'</text>';
     return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+rects+labels+yTop+'</svg>';
   }
+
+  /* ---------- bodyweight log ---------- */
+  function sgn(n){n=round1(n);return (n>0?'+':n<0?'−':'')+N(Math.abs(n));}
+  function bwSection(){
+    var list=state.config.bodyweight||[];var u=esc(state.config.unit);var tk=todayKey();
+    var out='<div class="section-label">Bodyweight</div><div class="settings-group">';
+    out+='<div class="phase-add bw-form"><input type="date" class="add-ex-name phase-date" id="bwDate" value="'+tk+'" max="'+tk+'" aria-label="Date"><input type="text" inputmode="decimal" autocomplete="off" class="add-ex-name phase-date" id="bwVal" placeholder="Weight ('+u+')" aria-label="Bodyweight in '+u+'"><button type="button" id="bwAdd">Add weight</button></div>';
+    if(!list.length){out+='<p class="phase-hint" style="margin:12px 0 0;">No entries yet. Add your first weight above and your trend shows up here.</p></div>';return out;}
+    var last=list[list.length-1],first=list[0];
+    var cut=new Date();cut.setDate(cut.getDate()-30);var ck=cut.getFullYear()+'-'+pad2(cut.getMonth()+1)+'-'+pad2(cut.getDate());
+    var base=null;list.forEach(function(x){if(x.date<=ck)base=x;});if(!base){var inWin=list.filter(function(x){return x.date>ck;});base=inWin[0];}
+    var d30=(base&&base!==last)?sgn(last.kg-base.kg):'–';
+    var dAll=list.length>1?sgn(last.kg-first.kg):'–';
+    out+='<div class="stat-grid" style="margin:14px 0 10px;grid-template-columns:repeat(3,1fr);">'+
+      '<div class="stat-cell accent"><div class="v">'+N(last.kg)+'<small> '+u+'</small></div><div class="k">Current</div></div>'+
+      '<div class="stat-cell"><div class="v">'+d30+'</div><div class="k">Last 30 days</div></div>'+
+      '<div class="stat-cell"><div class="v">'+dAll+'</div><div class="k">Since start</div></div></div>';
+    out+='<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:6px;">Bodyweight over time</div>'+lineChartSVG(list.map(function(x){return {y:x.kg,label:x.date,color:phaseColorFor(x.date)};}),'w');
+    var rows=list.slice().reverse();var showAll=!!state.bwAll;var shown=showAll?rows:rows.slice(0,6);
+    out+='<div style="margin-top:12px;">';
+    shown.forEach(function(x){var i=list.indexOf(x);var prev=i>0?list[i-1]:null;var dl=prev?round1(x.kg-prev.kg):null;
+      out+='<div class="sched-row"><span class="sched-day">'+prettyDate(x.date)+'</span><span class="bw-val">'+N(x.kg)+' '+u+(dl!==null?' <i class="bw-d '+(dl>0?'up':dl<0?'down':'')+'">'+sgn(dl)+'</i>':'')+'</span><button type="button" class="rm" data-bw-rm="'+x.date+'" aria-label="Remove">&times;</button></div>';});
+    out+='</div>';
+    if(rows.length>6)out+='<div style="text-align:center;margin-top:10px;"><button type="button" class="bw-more" id="bwMore">'+(showAll?'Show fewer':'Show all '+rows.length)+'</button></div>';
+    return out+'</div>';
+  }
+  function bwWire(main){
+    function add(){var d=document.getElementById('bwDate').value||todayKey();var v=parseNum(document.getElementById('bwVal').value);
+      if(!(v>=20&&v<=700)){showToast('Enter a valid weight');return;}v=round1(v);
+      var L=state.config.bodyweight||(state.config.bodyweight=[]);var f=null;L.forEach(function(x){if(x.date===d)f=x;});
+      if(f)f.kg=v;else L.push({date:d,kg:v});L.sort(function(a,b){return a.date<b.date?-1:1;});
+      saveConfig();showToast(N(v)+' '+state.config.unit+' saved');render();}
+    var b=document.getElementById('bwAdd');if(b)b.addEventListener('click',add);
+    var iv=document.getElementById('bwVal');if(iv)iv.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add();}});
+    main.querySelectorAll('[data-bw-rm]').forEach(function(btn){btn.addEventListener('click',function(){var d=btn.getAttribute('data-bw-rm');state.config.bodyweight=(state.config.bodyweight||[]).filter(function(x){return x.date!==d;});saveConfig();render();});});
+    var mo=document.getElementById('bwMore');if(mo)mo.addEventListener('click',function(){state.bwAll=!state.bwAll;render();});
+  }
   function renderProgress(){
     var main=document.getElementById('mainContent');
-    if(!state.sessions.length){main.innerHTML='<div class="empty-state"><div class="eyebrow">No stats yet</div><p>Log a few workouts and your progress charts appear here.</p></div>';return;}
+    if(!state.sessions.length){main.innerHTML='<div class="empty-state"><div class="eyebrow">No stats yet</div><p>Log a few workouts and your progress charts appear here.</p></div>'+bwSection();bwWire(main);return;}
     var tk=todayKey();var now=new Date();
     var thisWeek=isoWeekKey(tk);var thisMonth=tk.slice(0,7);
     var sessWeek=0,sessMonth=0;
@@ -1374,6 +1420,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="stat-cell"><div class="v">'+realSessions().length+'</div><div class="k">Total sessions</div></div>'+
       '<div class="stat-cell"><div class="v">'+Math.round(totalVol/1000)+'<small>k '+esc(state.config.unit)+'</small></div><div class="k">Total volume</div></div>'+
     '</div>';
+    html+=bwSection();
 
     // 8-week volume trend
     var weekVol={};state.sessions.forEach(function(s){var k=isoWeekKey(s.date);var v=s.entries.reduce(function(a,e){return a+e.weight*e.reps;},0);weekVol[k]=(weekVol[k]||0)+v;});
@@ -1416,13 +1463,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else{
       var pts=ser.map(function(p){return {y:p.top,label:p.date,color:phaseColorFor(p.date)};});
       var bw=bestWeight(state.progExercise);
-      var best1=0;state.sessions.forEach(function(s){s.entries.forEach(function(e){if(e.exercise===state.progExercise){var r=est1rm(e.weight,e.reps);if(r>best1)best1=r;}});});
       var totV=ser.reduce(function(a,p){return a+p.vol;},0);
       var totS=ser.reduce(function(a,p){return a+p.sets;},0);
       html+='<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:6px;">Top set weight over time</div>'+lineChartSVG(pts,'w');
-      html+='<div class="stat-grid" style="margin-top:12px;">'+
+      html+='<div class="stat-grid" style="margin-top:12px;grid-template-columns:repeat(3,1fr);">'+
         '<div class="stat-cell accent"><div class="v">'+N(bw)+'<small> '+esc(state.config.unit)+'</small></div><div class="k">Best weight (PR)</div></div>'+
-        '<div class="stat-cell"><div class="v">'+N(best1)+'<small> '+esc(state.config.unit)+'</small></div><div class="k">Best est. 1RM</div></div>'+
         '<div class="stat-cell"><div class="v">'+ser.length+'</div><div class="k">Sessions</div></div>'+
         '<div class="stat-cell"><div class="v">'+totS+'</div><div class="k">Total sets</div></div>'+
       '</div>';
@@ -1430,7 +1475,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html+='</div>';
 
-    main.innerHTML=html;
+    main.innerHTML=html;bwWire(main);
     var ps=document.getElementById('progSelect');
     if(ps)ps.addEventListener('change',function(){state.progExercise=ps.value;render();});
   }
@@ -2172,7 +2217,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     {v:'log',t:'#mainContent .exercise-card .prog-btns',h:'Note, swap and set type',b:'Write a note, swap to another exercise for today only, or mark a set as a drop set or to failure.'},
     {v:'exercises',t:'#mainContent [data-edit-ex]',h:'My plan',b:'Your training days and exercises. Tap an exercise to set its rep range, reps to failure or a superset. Hold and drag to reorder.'},
     {v:'programs',t:'#mainContent .settings-group',h:'Templates',b:'Pick days per week, time per workout, equipment and level. Then use a ready-made plan or build your own.'},
-    {v:'progress',t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, sets per muscle against your weekly target, and a chart for every exercise.'},
+    {v:'progress',t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, your bodyweight log and trend, sets per muscle against your weekly target, and a chart for every exercise.'},
     {v:'history',t:null,h:'History',b:'Every past workout. Open a session to see its sets, or swipe to delete one.'},
     {v:'settings',t:null,h:'Settings',b:'Units, rest timer and sound, theme, cloud sync and backups.'},
     {v:'log',t:'#tourBtn',h:'That’s it',b:'Tap this button any time to see the tour again. Have a good session!'}
