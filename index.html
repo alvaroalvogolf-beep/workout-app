@@ -604,6 +604,15 @@
   .tour-foot button.skip{background:none;border:none;color:var(--muted);padding:8px 4px;}
   .tour-pulse{position:fixed;border-radius:14px;pointer-events:none;animation:tourPulse 1.6s ease-out infinite;}
   @keyframes tourPulse{0%{box-shadow:0 0 0 0 rgba(77,163,255,.55);}100%{box-shadow:0 0 0 14px rgba(77,163,255,0);}}
+  html,body{overscroll-behavior:none;}
+  .side-nav{transition:opacity .15s !important;}
+  .side-nav.kb-hide{opacity:0;pointer-events:none;}
+  .tour-on .side-nav.kb-hide{opacity:1;}
+  .phase-add{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px;}
+  .phase-add .phase-date{box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;text-align:center;}
+  .phase-add button{min-width:150px;height:42px;background:var(--steel-dim);border:1px solid var(--steel);color:var(--chalk);font-family:var(--font-display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:13px;border-radius:10px;padding:0 18px;cursor:pointer;}
+  html[data-glass="1"] .phase-add button{background:var(--steel-dim) !important;border-color:var(--steel) !important;}
+  .phase-hint{color:var(--muted);font-size:12px;margin:0 0 10px;text-align:center;}
 </style>
 </head>
 <body>
@@ -622,7 +631,7 @@
         <span class="menu-current" id="menuCurrent">Log</span>
         <div class="menu-panel" id="menuPanel" role="menu">
           <button class="nav-btn active" data-view="log" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg><span>Log</span></button>
-          <button class="nav-btn" data-view="exercises" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Plan</span></button>
+          <button class="nav-btn" data-view="exercises" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>My plan</span></button>
           <button class="nav-btn" data-view="programs" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span>Templates</span></button>
           <button class="nav-btn" data-view="progress" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
           <button class="nav-btn" data-view="history" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></button>
@@ -658,7 +667,7 @@
   </div>
   <label id="hapticSwitch" aria-hidden="true" style="position:fixed;left:-300px;top:0;opacity:0;pointer-events:none;"><input type="checkbox" switch tabindex="-1"></label>
   <div class="done-glow" id="doneGlow" aria-hidden="true"></div>
-  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-tour"><button type="button" class="tour-ico" id="tourBtn" aria-label="Tour of the app" title="Tour of the app"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></button></div><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="Plan" title="Plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="programs" aria-label="Templates" title="Templates"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="top-ico" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
+  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-tour"><button type="button" class="tour-ico" id="tourBtn" aria-label="Tour of the app" title="Tour of the app"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></button></div><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="My plan" title="My plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="programs" aria-label="Templates" title="Templates"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="top-ico" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -1073,7 +1082,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     decorate();
     syncWake();
   }
-  var VIEW_LABELS={log:'Log',history:'History',progress:'Progress',exercises:'Plan',programs:'Templates',settings:'Settings'};
+  var VIEW_LABELS={log:'Log',history:'History',progress:'Progress',exercises:'My plan',programs:'Templates',settings:'Settings'};
   document.getElementById('sideNav').addEventListener('click',function(e){var b=e.target.closest('.top-ico');if(!b)return;var v=b.getAttribute('data-view');if(v!==state.view){state.view=v;state.editing=null;render();window.scrollTo(0,0);}});
   function renderNav(){document.querySelectorAll('.nav-btn,.top-ico').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===state.view);});var c=document.getElementById('menuCurrent');if(c)c.textContent=VIEW_LABELS[state.view]||'';var lr=document.querySelector('.loader-row');if(lr)lr.style.display=state.view==='log'?'':'none';}
 
@@ -1466,13 +1475,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     html+='</div></div>';
 
-    var cpp=phaseOn(todayKey());
+    var cpp=state.phasePick||phaseOn(todayKey())||PHASES[0];
     html+='<div class="plan-sec"><div class="section-label">Training phase</div><div class="settings-group">';
-    html+='<div class="phase-seg" style="margin-top:0;margin-bottom:10px;">'+PHASES.map(function(p){return '<button class="phase-btn'+(cpp===p?' active':'')+'" data-set-phase-today="'+p+'" data-phase="'+p+'">'+phaseLabel(p)+'</button>';}).join('')+'</div>';
+    html+='<div class="phase-seg" style="margin-top:0;margin-bottom:10px;">'+PHASES.map(function(p){return '<button class="phase-btn'+(cpp===p?' active':'')+'" data-phase-pick="'+p+'" data-phase="'+p+'">'+phaseLabel(p)+'</button>';}).join('')+'</div>';
     var phlist=(state.config.phases||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
     if(phlist.length){phlist.forEach(function(p){html+='<div class="sched-row"><span class="sched-day"><span class="phase-pill" data-phase="'+esc(p.phase)+'" style="margin-right:8px;">'+esc(phaseLabel(p.phase))+'</span>from '+prettyDate(p.date)+'</span><button class="rm" data-rm-phase-date="'+p.date+'" aria-label="Remove">&times;</button></div>';});}
-    else{html+='<p style="color:var(--muted);font-size:12px;margin:0 0 10px;">No phase changes yet. Set your current phase above, or add a dated change below.</p>';}
-    html+='<div class="add-ex-wrap"><input type="date" class="add-ex-name" id="phaseDate" value="'+todayKey()+'" max="'+todayKey()+'"><div class="add-ex-row2"><select class="add-ex-muscle" id="phaseSelect">'+PHASES.map(function(p){return '<option>'+p+'</option>';}).join('')+'</select><button id="addPhaseBtn">Add</button></div></div>';
+    else{html+='<p style="color:var(--muted);font-size:12px;margin:0 0 10px;">No phase changes yet. Pick a phase above, choose the start date and tap Add.</p>';}
+    html+='<div class="phase-add"><input type="date" class="add-ex-name phase-date" id="phaseDate" value="'+(state.phaseDate||todayKey())+'" max="'+todayKey()+'" aria-label="Phase start date"><button id="addPhaseBtn">Add '+esc(phaseLabel(cpp))+'</button></div>';
     html+='</div></div></div>';
 
     html+='<div class="section-label">Weekly set targets <span style="text-transform:none;letter-spacing:0;color:var(--muted-2);">&mdash; shown on Progress</span></div><div class="settings-group target-grid">'+MUSCLES.map(function(m){return '<div class="sched-row"><span class="sched-day">'+m+'</span><div class="set-stepper"><button type="button" data-wt="'+m+'" data-dir="-1" aria-label="Fewer">&minus;</button><span class="val">'+weeklyTarget(m)+'<small> sets</small></span><button type="button" data-wt="'+m+'" data-dir="1" aria-label="More">+</button></div></div>';}).join('')+'</div>';
@@ -1497,10 +1506,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     planWire(main);
 
     // phase
-    main.querySelectorAll('[data-set-phase-today]').forEach(function(btn){btn.addEventListener('click',function(){setPhase(todayKey(),btn.getAttribute('data-set-phase-today'));render();});});
+    main.querySelectorAll('[data-phase-pick]').forEach(function(btn){btn.addEventListener('click',function(){state.phasePick=btn.getAttribute('data-phase-pick');var dd=document.getElementById('phaseDate');if(dd)state.phaseDate=dd.value;render();});});
     main.querySelectorAll('[data-rm-phase-date]').forEach(function(btn){btn.addEventListener('click',function(){var d=btn.getAttribute('data-rm-phase-date');state.config.phases=(state.config.phases||[]).filter(function(x){return x.date!==d;});saveConfig();render();});});
     var addPhaseBtn=document.getElementById('addPhaseBtn');
-    if(addPhaseBtn)addPhaseBtn.addEventListener('click',function(){var d=document.getElementById('phaseDate').value||todayKey();var p=document.getElementById('phaseSelect').value;setPhase(d,p);render();});
+    if(addPhaseBtn)addPhaseBtn.addEventListener('click',function(){var d=document.getElementById('phaseDate').value||todayKey();var p=state.phasePick||phaseOn(todayKey())||PHASES[0];setPhase(d,p);state.phasePick=null;state.phaseDate=null;showToast(phaseLabel(p)+' from '+prettyDate(d));render();});
     // schedule
     main.querySelectorAll('[data-sched-day]').forEach(function(sel){
       sel.addEventListener('change',function(){var w=sel.getAttribute('data-sched-day');if(!state.config.schedule)state.config.schedule={};state.config.schedule[w]=sel.value;saveConfig();if(state.selectedDay&&!state.config.schedule[state.selectedDay])resolveDefaultDay();render();});
@@ -1681,12 +1690,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function layoutRest(){
     var bar=document.getElementById('restBar');var on=bar.classList.contains('show');
-    document.documentElement.style.setProperty('--rest-h',on?(bar.offsetHeight+6)+'px':'0px');
-    if(!on)return;
+    var restH=on?bar.offsetHeight+6:0;
+    document.documentElement.style.setProperty('--rest-h',restH+'px');
     var vv=window.visualViewport;var vh=vv?vv.height+vv.offsetTop:window.innerHeight;
+    var nav=document.getElementById('sideNav');
+    if(nav){var sb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b'))||0;
+      var kb=vv&&vv.height<window.innerHeight*0.72;nav.classList.toggle('kb-hide',!!kb);
+      nav.style.bottom='auto';nav.style.top=Math.round(vh-22-sb-restH-nav.offsetHeight)+'px';}
+    if(!on)return;
     bar.style.bottom='auto';bar.style.top=Math.max(0,vh-bar.offsetHeight)+'px';
   }
   new MutationObserver(layoutRest).observe(document.getElementById('restBar'),{attributes:true,attributeFilter:['class']});
+  setTimeout(layoutRest,0);setTimeout(layoutRest,400);window.addEventListener('orientationchange',function(){setTimeout(layoutRest,300);});
   window.addEventListener('scroll',layoutRest,{passive:true});window.addEventListener('resize',layoutRest);
   if(window.visualViewport){window.visualViewport.addEventListener('scroll',layoutRest);window.visualViewport.addEventListener('resize',layoutRest);}
   function restTick(){
@@ -1856,7 +1871,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var n=ev.target.closest('[data-n]');if(n){m+=parseInt(n.getAttribute('data-n'),10);if(m<0){m=11;y--;}if(m>11){m=0;y++;}draw();return;}
       var t=ev.target.closest('[data-today]');var d=ev.target.closest('[data-d]');var key=t?todayKey():(d&&!d.classList.contains('dis')?d.getAttribute('data-d'):null);
       if(!key)return;gClose();inp.value=key;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));});
-    draw();gPlace(pop,r);
+    draw();document.body.appendChild(pop);var ph=pop.offsetHeight;var need=r.bottom+6+ph-(innerHeight-12);
+    if(need>0){var room=r.top-80;var by=Math.min(need,Math.max(0,room));if(by>0){gHold=Date.now()+600;window.scrollBy(0,by);r=inp.getBoundingClientRect();}}
+    gPlace(pop,r);
   }
   document.addEventListener('click',function(e){
     var x=e.clientX,y=e.clientY;var all=document.querySelectorAll('select,input[type="date"]');var hit=null;
@@ -1865,7 +1882,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(hit&&!inPop){var same=gpop&&gpop._for===hit;gClose();if(same)return;e.stopPropagation();if(hit.tagName==='SELECT')gSelect(hit);else gCal(hit);if(gpop)gpop._for=hit;return;}
     if(!inPop)gClose();
   },true);
-  window.addEventListener('scroll',gClose,{passive:true});window.addEventListener('resize',gClose);
+  var gHold=0;window.addEventListener('scroll',function(){if(Date.now()<gHold)return;gClose();},{passive:true});window.addEventListener('resize',gClose);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')gClose();});
 
 
@@ -2084,7 +2101,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       progUi.custom.map(function(k,i){return '<div class="sched-row"><span class="sched-day">'+esc(progWeekdayLabel(n,i))+'</span><select class="sched-select" data-custom-slot="'+i+'">'+keys.map(function(b){return '<option value="'+b+'"'+(b===k?' selected':'')+'>'+esc(BLOCKS[b][0])+'</option>';}).join('')+'</select></div>';}).join('')+
       '</div><div class="prog-actions" style="margin-top:12px;"><button type="button" class="primary'+(progUi.armed==='custom'?' armed':'')+'" data-custom-use="1">'+(progUi.armed==='custom'?'Tap again to replace plan':'Use as my plan')+'</button></div></div>';
     if(others.length)html+='<details class="prog-more"><summary>Other templates ('+others.length+')</summary>'+others.map(function(p){return progCard(p,false);}).join('')+'</details>';
-    html+='<div class="data-hint" style="margin:8px 2px 24px;">General training templates, not medical advice. Adjust any exercise afterwards in Plan.</div>';
+    html+='<div class="data-hint" style="margin:8px 2px 24px;">General training templates, not medical advice. Adjust any exercise afterwards in My plan.</div>';
     main.innerHTML=html;decorate();
   }
   function progApply(cyc,n,name){
@@ -2097,7 +2114,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     cfg.dayTypes=names;cfg.exercises=ex;cfg.schedule=sch;
     histAfter(name);
     saveConfig();state.selectedDay=null;resolveDefaultDay();state.view='exercises';state.editing=null;
-    showToast('Plan replaced. You can undo it in Plan.');render();window.scrollTo(0,0);
+    showToast('Plan replaced. You can undo it in My plan.');render();window.scrollTo(0,0);
   }
   document.getElementById('mainContent').addEventListener('click',function(e){
     if(state.view!=='programs')return;
@@ -2129,13 +2146,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var TOUR=[
     {v:'log',t:null,h:'Welcome to IronLog',b:'A quick tour of the app, about a minute. Tap Next to go step by step, or Skip any time.'},
     {v:'log',t:'#menuBtn',h:'Menu',b:'Opens every page. The name of the page you are on is always shown right under these three lines.'},
-    {v:'log',t:'#sideNav .side-pill',h:'Quick switch',b:'The same pages as icons: Log, Plan, Templates, Progress, History and Settings. Tap one to jump there.'},
+    {v:'log',t:'#sideNav .side-pill',h:'Quick switch',b:'The same pages as icons: Log, My plan, Templates, Progress, History and Settings. Tap one to jump there.'},
     {v:'log',t:'#dayControls',h:'Today’s workout',b:'Pick the training day, your phase (cut, bulk or maintain) and the date. It follows your weekly plan automatically.'},
     {v:'log',t:'.loader-row',h:'Today’s totals',b:'Sets done and total kg moved for this workout. Only shown on the Log page.'},
     {v:'log',t:'#mainContent .exercise-card .weight-input',h:'Weight and reps',b:'Drag up or down on a box to change it like a wheel (0.5 kg steps for weight), or tap to type.'},
     {v:'log',t:'#mainContent .exercise-card [data-add-exercise]',h:'Add the set',b:'Logs the set and starts the rest timer. If the exercise is in a superset, it tells you to go straight to the next one instead.'},
     {v:'log',t:'#mainContent .exercise-card .prog-btns',h:'Note, swap and set type',b:'Write a note, swap to another exercise for today only, or mark a set as a drop set or to failure.'},
-    {v:'exercises',t:'#mainContent [data-edit-ex]',h:'Your plan',b:'Your training days and exercises. Tap an exercise to set its rep range, reps to failure or a superset. Hold and drag to reorder.'},
+    {v:'exercises',t:'#mainContent [data-edit-ex]',h:'My plan',b:'Your training days and exercises. Tap an exercise to set its rep range, reps to failure or a superset. Hold and drag to reorder.'},
     {v:'programs',t:'#mainContent .settings-group',h:'Templates',b:'Pick days per week, time per workout, equipment and level. Then use a ready-made plan or build your own.'},
     {v:'progress',t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, sets per muscle against your weekly target, and a chart for every exercise.'},
     {v:'history',t:null,h:'History',b:'Every past workout. Open a session to see its sets, or swipe to delete one.'},
