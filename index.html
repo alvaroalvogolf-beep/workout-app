@@ -642,6 +642,8 @@
   .td-f label{display:block;font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:4px;}
   .td-f .add-ex-name{margin-bottom:0;}
   .td-wide{grid-column:1/-1;}
+  .td-label{display:flex;align-items:center;}
+  .td-label .prog-info{margin-left:auto;}
   /* header: menu lines level with the logo/title, page name just below */
   .menu-wrap{top:50%;bottom:auto;transform:translateY(-20px);z-index:30;}
   .menu-wrap .menu-current{margin-top:-4px;}
@@ -1438,7 +1440,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var P=state.config.profile||{};var lb=state.config.unit==='lb';var u=esc(state.config.unit);
     var w=(state.tdeeW!=null)?state.tdeeW:tdLatestW();
     var hv=P.h?(lb?Math.round(P.h/2.54):P.h):'';
-    var out='<div class="section-label">Calorie calculator (TDEE)</div><div class="settings-group">';
+    var infoOn=!!state.tdInfo;
+    var out='<div class="section-label td-label">Calorie calculator (TDEE)<button type="button" class="prog-info'+(infoOn?' on':'')+'" data-td-info="1" aria-label="What is TDEE?" aria-expanded="'+(infoOn?'true':'false')+'">'+ico('info')+'</button></div><div class="settings-group">';
+    out+='<p class="prog-desc prog-note" id="tdInfo" style="margin-top:0;'+(infoOn?'':'display:none;')+'"><b>TDEE</b> is your Total Daily Energy Expenditure: roughly how many calories your body burns in a day, counting rest, everyday movement and training. Eat about that much to hold your weight, less to lose fat, more to gain. Your resting burn (BMR) is the part you would burn doing nothing at all. This is an estimate from your age, height, weight and activity, so treat it as a starting point and adjust it by how your bodyweight really changes over 2&ndash;3 weeks.</p>';
     out+=segHtml('data-td-sex',[['m','Male'],['f','Female']],P.sex||'');
     out+='<div class="td-grid">'+
       '<div class="td-f"><label for="tdAge">Age</label><input type="text" inputmode="numeric" autocomplete="off" class="add-ex-name" id="tdAge" value="'+(P.age||'')+'" placeholder="years"></div>'+
@@ -1457,6 +1461,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       state.tdeeW=w>0?w:null;return {P:P,w:w>0?w:0};}
     function live(){var s=read();document.getElementById('tdOut').innerHTML=tdOutHtml(tdCalc(s.P,s.w));}
     ['tdAge','tdH','tdW','tdBF'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('input',live);el.addEventListener('change',function(){read();saveConfig();});});
+    var ib=main.querySelector('[data-td-info]');if(ib)ib.addEventListener('click',function(){state.tdInfo=!state.tdInfo;document.getElementById('tdInfo').style.display=state.tdInfo?'':'none';ib.classList.toggle('on',state.tdInfo);ib.setAttribute('aria-expanded',state.tdInfo?'true':'false');});
     var sel=document.getElementById('tdAct');sel.addEventListener('change',function(){live();saveConfig();});
     main.querySelectorAll('[data-td-sex]').forEach(function(b){b.addEventListener('click',function(){var s=read();s.P.sex=b.getAttribute('data-td-sex');saveConfig();render();});});
   }
