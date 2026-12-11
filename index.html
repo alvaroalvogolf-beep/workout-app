@@ -637,6 +637,7 @@
   .bw-more{background:none;border:none;color:var(--steel);font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:6px 10px;}
   .bw-form{margin-top:0 !important;}
   @media (min-width:521px){.bw-val{font-size:12px;}.bw-more{font-size:11px;}}
+  html[data-mode="basic"] .bb-only{display:none !important}
 </style>
 </head>
 <body>
@@ -657,7 +658,7 @@
           <button class="nav-btn active" data-view="log" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg><span>Log</span></button>
           <button class="nav-btn" data-view="exercises" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>My plan</span></button>
           <button class="nav-btn" data-view="programs" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span>Templates</span></button>
-          <button class="nav-btn" data-view="progress" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
+          <button class="nav-btn bb-only" data-view="progress" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
           <button class="nav-btn" data-view="history" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></button>
           <button class="nav-btn" data-view="settings" role="menuitem"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
         </div>
@@ -691,7 +692,7 @@
   </div>
   <label id="hapticSwitch" aria-hidden="true" style="position:fixed;left:-300px;top:0;opacity:0;pointer-events:none;"><input type="checkbox" switch tabindex="-1"></label>
   <div class="done-glow" id="doneGlow" aria-hidden="true"></div>
-  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-tour"><button type="button" class="tour-ico" id="tourBtn" aria-label="Tour of the app" title="Tour of the app"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></button></div><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="My plan" title="My plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="programs" aria-label="Templates" title="Templates"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="top-ico" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
+  <nav class="side-nav" id="sideNav" aria-label="Main"><div class="side-tour"><button type="button" class="tour-ico" id="tourBtn" aria-label="Tour of the app" title="Tour of the app"><svg class="ico" aria-hidden="true"><use href="#i-help"/></svg></button></div><div class="side-off" id="sideOff" title="Offline" aria-label="Offline"><i></i></div><div class="side-pill"><button class="top-ico" data-view="log" aria-label="Log" title="Log"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></button><button class="top-ico" data-view="exercises" aria-label="My plan" title="My plan"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></button><button class="top-ico" data-view="programs" aria-label="Templates" title="Templates"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></button><button class="top-ico bb-only" data-view="progress" aria-label="Progress" title="Progress"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></button><button class="top-ico" data-view="history" aria-label="History" title="History"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></button><button class="top-ico" data-view="settings" aria-label="Settings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div></nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -814,13 +815,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SUB_SEED=[[/leg extension/i,['Quads']],[/belt squat|leg press|squat/i,['Quads','Glutes']],[/romanian|rdl|deadlift/i,['Hamstrings','Glutes']],[/leg curl/i,['Hamstrings']],[/calf/i,['Calves']],[/adductor/i,['Adductors']],[/abductor/i,['Abductors']],[/incline.*(press|bench)/i,['Upper Chest']],[/chest press|bench press/i,['Mid Chest']],[/pec deck|fly|flye/i,['Mid Chest','Inner Chest']],[/overhead press|shoulder press/i,['Front Delts']],[/lateral raise/i,['Side Delts']],[/rear delt|reverse fly/i,['Rear Delts']],[/skullcrusher|pushdown|tricep/i,['Triceps']],[/curl/i,['Biceps']],[/lat pulldown|pull-?up|lat rope/i,['Lats']],[/row/i,['Mid Back','Lats']],[/shrug/i,['Traps']],[/crunch|sit-?up|leg raise/i,['Abs']]];
 
   /* ---------- device preferences (not synced) ---------- */
-  var PREF_DEFAULTS={theme:'auto',timerOn:true,sound:true,vibrate:true,decimal:'auto',wakeLock:true,glass:true,glassPct:60,repMin:8,repMax:12};
+  var PREF_DEFAULTS={theme:'auto',timerOn:true,sound:true,vibrate:true,decimal:'auto',wakeLock:true,glass:true,glassPct:60,repMin:8,repMax:12,bb:true};
   var prefs=null;
-  function loadPrefs(){var p=null;try{p=JSON.parse(localStorage.getItem('ironlog_prefs')||'null');}catch(e){}prefs={};Object.keys(PREF_DEFAULTS).forEach(function(k){prefs[k]=(p&&k in p)?p[k]:PREF_DEFAULTS[k];});}
+  function loadPrefs(){var p=null;try{p=JSON.parse(localStorage.getItem('ironlog_prefs')||'null');}catch(e){}prefs={};Object.keys(PREF_DEFAULTS).forEach(function(k){prefs[k]=(p&&k in p)?p[k]:PREF_DEFAULTS[k];});if(!(p&&'bb' in p)){var had=false;try{had=!!(localStorage.getItem('ironlog_config')||localStorage.getItem('ironlog_sessions'));}catch(e){}prefs.bb=had;savePrefs();}}
+  function isBB(){return !!(prefs&&prefs.bb);}
+  function applyMode(){document.documentElement.setAttribute('data-mode',isBB()?'bb':'basic');}
   function savePrefs(){try{localStorage.setItem('ironlog_prefs',JSON.stringify(prefs));}catch(e){}}
   function isDarkNow(){if(prefs&&prefs.theme==='dark')return true;if(prefs&&prefs.theme==='light')return false;return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
   function ico(n,cls){return '<svg class="ico'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';}
-  var LABEL_ICONS=[['appearance','sun'],['rest timer','timer'],['units','ruler'],['cloud','cloud'],['backup','download'],['danger','alert'],['workout tools','dumbbell'],['weekly schedule','calendar'],['training phase','flag'],['weekly set','target'],['your split','list'],['overview','grid'],['volume','bars'],['this month','bars'],['this week','target'],['by exercise','dumbbell'],['history','clock']];
+  var LABEL_ICONS=[['mode','dumbbell'],['appearance','sun'],['rest timer','timer'],['units','ruler'],['cloud','cloud'],['backup','download'],['danger','alert'],['workout tools','dumbbell'],['weekly schedule','calendar'],['training phase','flag'],['weekly set','target'],['your split','list'],['overview','grid'],['volume','bars'],['this month','bars'],['this week','target'],['by exercise','dumbbell'],['history','clock']];
   function decorate(){document.querySelectorAll('#mainContent .section-label:not([data-ico])').forEach(function(el){el.setAttribute('data-ico','1');var t=(el.textContent||'').trim().toLowerCase();for(var q=0;q<LABEL_ICONS.length;q++){if(t.indexOf(LABEL_ICONS[q][0])===0){el.insertAdjacentHTML('afterbegin',ico(LABEL_ICONS[q][1],'lbl-ico'));break;}}});}
   function applyGlass(){var r=document.documentElement;if(prefs.glass){var pc=Math.max(0,Math.min(100,prefs.glassPct));r.setAttribute('data-glass','1');r.style.setProperty('--gmix',Math.round(100-0.62*pc)+'%');r.style.setProperty('--gmix2',Math.round(100-0.28*pc)+'%');r.style.setProperty('--gblur',Math.round(4+0.24*pc)+'px');}else{r.removeAttribute('data-glass');}}
   function applyTheme(){var d=isDarkNow();document.documentElement.setAttribute('data-theme',d?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#070B12':'#F3F6FB');}
@@ -1097,6 +1100,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- render root ---------- */
   function render(){
+    if(!isBB()&&state.view==='progress')state.view='log';
     document.getElementById('dateLabel').textContent=prettyDate(todayKey());
     renderDayControls();renderPlateLoader();renderNav();updateSyncDot();
     document.getElementById('mainContent').setAttribute('data-view',state.view);
@@ -1128,7 +1132,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     var backfill=(state.logDate!==todayKey())?'<div class="backfill-note">Logging for '+prettyDate(state.logDate)+' &middot; tap the date to reset</div>':'';
     var curPhase=phaseOn(state.logDate);
-    var phaseSel='<select class="day-select phase-select" id="phaseSelect" data-phase="'+(curPhase||'')+'" aria-label="Training phase">'+(curPhase?'':'<option value="" selected disabled>Phase</option>')+PHASES.map(function(p){return '<option value="'+p+'"'+(curPhase===p?' selected':'')+'>'+phaseLabel(p)+'</option>';}).join('')+'</select>';
+    var phaseSel=!isBB()?'':'<select class="day-select phase-select" id="phaseSelect" data-phase="'+(curPhase||'')+'" aria-label="Training phase">'+(curPhase?'':'<option value="" selected disabled>Phase</option>')+PHASES.map(function(p){return '<option value="'+p+'"'+(curPhase===p?' selected':'')+'>'+phaseLabel(p)+'</option>';}).join('')+'</select>';
     wrap.innerHTML='<div class="log-controls"><select class="day-select" id="daySelect" aria-label="Select workout day">'+opts+'</select>'+phaseSel+
       '<input type="date" class="date-input" id="dateInput" value="'+state.logDate+'" max="'+todayKey()+'" aria-label="Log date"></div>'+backfill;
   }
@@ -1153,7 +1157,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var wd=state.selectedDay?esc(state.selectedDay)+' &middot; ':'';
     var sumStr='',tSets=0,dSets=0;var html='<div class="section-label day-head"><span>'+wd+esc(state.dayType)+'</span><span class="day-sum">%%SUM%%</span></div>';
     if(!list.length){
-      html+='<div class="empty-state"><div class="eyebrow">No exercises yet</div><p>Add exercises for '+esc(state.dayType)+' in the Plan tab, then log your sets here.</p></div>';
+      html+='<div class="empty-state"><div class="eyebrow">No exercises yet</div><p>Add exercises for '+esc(state.dayType)+' in My plan, then log your sets here.</p></div>';
     }else{
       var cards=[],doneFlags=[];
       list.forEach(function(item,idx){
@@ -1164,19 +1168,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var progDone=target>0&&done>=target;
         doneFlags.push(done<=0?0:(progDone?2:1));tSets+=target;dSets+=(target>0?Math.min(done,target):done);
         var progStr=target>0?('<span class="set-progress'+(progDone?' done':'')+'"><b>'+done+' / '+target+'</b> sets</span>'):('<span class="set-progress"><b>'+done+'</b> sets</span>');
-        var tagBits=[];if(item.muscle)tagBits.push(item.muscle);(item.subs||[]).forEach(function(x){tagBits.push(x);});
+        var tagBits=[];if(item.muscle)tagBits.push(item.muscle);if(isBB())(item.subs||[]).forEach(function(x){tagBits.push(x);});
         var rr=repRange(item);var prevSS=idx>0&&list[idx-1].ss;
-        if(item.failure)tagBits.push('To failure');else if(rr.custom)tagBits.push(rr.lo+'\u2013'+rr.hi+' reps');
-        if(item.ss||prevSS)tagBits.push('Superset');
+        if(!isBB()){}else if(item.failure)tagBits.push('To failure');else if(rr.custom)tagBits.push(rr.lo+'\u2013'+rr.hi+' reps');
+        if(isBB()&&(item.ss||prevSS))tagBits.push('Superset');
         var muscleTag=tagBits.length?'<span class="exercise-muscle">'+tagBits.map(function(x){return esc(x);}).join(' &middot; ')+'</span>':'';
-        var noteTag=item.note?'<div class="exercise-note">'+esc(item.note)+'</div>':'';
+        var noteTag=(item.note&&isBB())?'<div class="exercise-note">'+esc(item.note)+'</div>':'';
         var todayNote=noteFor(state.logDate,state.dayType,ex);var nKey=state.logDate+'|'+state.dayType+'|'+ex;
         var lastN=todayNote?null:lastNoteBefore(ex,state.logDate);var noteBlock='',noteBtn='';
-        if(todayNote||state.noteOpen[nKey]){noteBlock='<div class="log-note"><input type="text" class="log-note-input" data-note-for="'+escA(ex)+'" placeholder="Note: machine, grip, seat&hellip;" maxlength="160" value="'+escA(todayNote)+'"></div>';}
+        if(!isBB()){}else if(todayNote||state.noteOpen[nKey]){noteBlock='<div class="log-note"><input type="text" class="log-note-input" data-note-for="'+escA(ex)+'" placeholder="Note: machine, grip, seat&hellip;" maxlength="160" value="'+escA(todayNote)+'"></div>';}
         else{noteBtn='<button class="log-note-btn" data-note-open="'+escA(ex)+'">'+ico('pencil')+'Note</button>';}
-        if(lastN){noteBlock+='<div class="note-hint" data-note-reuse="'+escA(ex)+'" data-note-text="'+escA(lastN.text)+'">Last time: '+esc(lastN.text)+' <span>use again</span></div>';}
+        if(lastN&&isBB()){noteBlock+='<div class="note-hint" data-note-reuse="'+escA(ex)+'" data-note-text="'+escA(lastN.text)+'">Last time: '+esc(lastN.text)+' <span>use again</span></div>';}
         var chips=sets.map(function(e){
-          var isPR=(best!==null&&e.weight===best);
+          var isPR=(isBB()&&best!==null&&e.weight===best);
           var editing=state.editing&&state.editing.ts===e.ts&&state.editing.session===(s?s.id:'');
           if(editing){
             return '<span class="set-chip editing"><input type="text" inputmode="decimal" autocomplete="off" class="edit-w" value="'+N(e.weight)+'" style="width:52px;background:var(--surface);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:3px 4px;font-family:var(--font-mono);"><span class="x-sep">&times;</span><input type="number" inputmode="numeric" class="edit-r" value="'+e.reps+'" style="width:44px;background:var(--surface);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:3px 4px;font-family:var(--font-mono);"><button data-save-ts="'+e.ts+'" data-save-session="'+(s?s.id:'')+'" style="color:var(--ok);">&#10003;</button><button data-canceledit="1">&times;</button></span>';
@@ -1185,12 +1189,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).join('');
         var pw=last?N(last.weight):'';var pr=last?last.reps:'';
         var warmChips=((s&&s.warm)||[]).filter(function(w){return w.exercise===ex;}).map(function(w){return '<span class="set-chip warm"><span class="chip-body"><span class="wtag">W</span>'+N(w.weight)+state.config.unit+'&times;'+w.reps+'</span><button data-remove-warm="'+w.ts+'" data-remove-session="'+(s?s.id:'')+'" aria-label="Remove warm-up">&times;</button></span>';}).join('');
-        var hintHtml='';if(last&&(item.failure||last.reps<rr.hi)&&(target===0||done<target)){var nx=suggestNext(last,rr.lo,rr.hi,item.failure);hintHtml='<div class="prog-hint" data-fill-w="'+N(nx.w)+'" data-fill-r="'+nx.r+'">Next try <b>'+N(nx.w)+state.config.unit+' &times; '+nx.r+'</b>'+(nx.up?' (+'+N(nx.w-last.weight)+')':'')+'<span>use</span></div>';}
+        var hintHtml='';if(isBB()&&last&&(item.failure||last.reps<rr.hi)&&(target===0||done<target)){var nx=suggestNext(last,rr.lo,rr.hi,item.failure);hintHtml='<div class="prog-hint" data-fill-w="'+N(nx.w)+'" data-fill-r="'+nx.r+'">Next try <b>'+N(nx.w)+state.config.unit+' &times; '+nx.r+'</b>'+(nx.up?' (+'+N(nx.w-last.weight)+')':'')+'<span>use</span></div>';}
         var curType=state.setType[ex]||'normal';var typeBtn='<button class="log-note-btn'+(curType!=='normal'?' on':'')+'" data-settype="'+escA(ex)+'">'+ico('target')+(curType==='normal'?'Set type':typeLabel(curType))+'</button>';
         var swapKey=nKey;var swapBtn=swapped?'<button class="log-note-btn" data-swap-undo="'+escA(base)+'">'+ico('swap')+'Undo</button>':'<button class="log-note-btn" data-swap-open="'+escA(swapKey)+'">'+ico('swap')+'Swap</button>';
         var swapBlock=(!swapped&&state.swapOpen[swapKey])?'<div class="swap-row"><input type="text" class="log-note-input" list="exNames" data-swap-input="'+escA(base)+'" placeholder="Swap for today&hellip; (e.g. Leg Press)" maxlength="60"><button data-swap-ok="'+escA(base)+'">Swap</button></div>':'';
         
-        cards.push('<div class="ex-swipe" data-sw-base="'+escA(base)+'" data-sw-extra="'+(isExtra?1:0)+'" data-sw-n="'+done+'"><div class="ex-del l">'+ico('trash')+'<span>Delete</span></div><div class="ex-del r">'+ico('trash')+'<span>Delete</span></div><div class="exercise-card"><div class="exercise-header"><div class="exercise-head-left"><span class="exercise-name">'+esc(ex)+'</span>'+(swapped?'<span class="swapped-tag">today instead of '+esc(base)+'</span>':'')+muscleTag+'</div><span class="exercise-last">'+lastStr+'</span></div>'+noteTag+'<div class="prog-row">'+progStr+'<span class="prog-btns">'+noteBtn+swapBtn+typeBtn+'</span></div>'+swapBlock+noteBlock+hintHtml+
+        cards.push('<div class="ex-swipe" data-sw-base="'+escA(base)+'" data-sw-extra="'+(isExtra?1:0)+'" data-sw-n="'+done+'"><div class="ex-del l">'+ico('trash')+'<span>Delete</span></div><div class="ex-del r">'+ico('trash')+'<span>Delete</span></div><div class="exercise-card"><div class="exercise-header"><div class="exercise-head-left"><span class="exercise-name">'+esc(ex)+'</span>'+(swapped?'<span class="swapped-tag">today instead of '+esc(base)+'</span>':'')+muscleTag+'</div><span class="exercise-last">'+lastStr+'</span></div>'+noteTag+'<div class="prog-row">'+progStr+(isBB()?'<span class="prog-btns">'+noteBtn+swapBtn+typeBtn+'</span>':'')+'</div>'+(isBB()?swapBlock:'')+noteBlock+hintHtml+
           '<div class="set-input-row"><input type="text" inputmode="decimal" autocomplete="off" class="weight-input" placeholder="'+state.config.unit+'" value="'+pw+'"><span class="x-sep">&times;</span><input type="number" inputmode="numeric" class="reps-input" placeholder="reps" value="'+pr+'"><button class="add-set-btn" data-add-exercise="'+esc(ex)+'" data-ss="'+(item.ss?1:0)+'">Add</button></div>'+
           (chips?'<div class="set-chips">'+chips+'</div>':'')+'</div></div>');
       });
@@ -1199,7 +1203,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             html+=cards.join('');
     }
     html+='<datalist id="exNames">'+allExerciseNames().map(function(n){return '<option value="'+escA(n)+'">';}).join('')+'</datalist>';
-    html+=state.addOpen?'<div class="add-day"><div class="add-day-row"><input type="text" class="log-note-input" id="addDayName" list="exNames" placeholder="Exercise name" maxlength="60"><input type="number" inputmode="numeric" class="log-note-input" id="addDaySets" value="3" min="1" max="12" aria-label="Sets"><button id="addDayOk">Add</button><button id="addDayCancel" class="x" aria-label="Cancel">&times;</button></div><div class="data-hint">Only for this day &mdash; your Plan stays unchanged.</div></div>':'<button class="add-day-btn" id="addDayOpen">'+ico('plus')+'Add exercise</button>';
+    html+=state.addOpen?'<div class="add-day"><div class="add-day-row"><input type="text" class="log-note-input" id="addDayName" list="exNames" placeholder="Exercise name" maxlength="60"><input type="number" inputmode="numeric" class="log-note-input" id="addDaySets" value="3" min="1" max="12" aria-label="Sets"><button id="addDayOk">Add</button><button id="addDayCancel" class="x" aria-label="Cancel">&times;</button></div><div class="data-hint">Only for this day &mdash; My plan stays unchanged.</div></div>':'<button class="add-day-btn" id="addDayOpen">'+ico('plus')+'Add exercise</button>';
     html=html.replace('%%SUM%%',sumStr);
     main.innerHTML=html;
     main.querySelectorAll('[data-note-open]').forEach(function(b){b.addEventListener('click',function(){var ex=b.getAttribute('data-note-open');state.noteOpen[state.logDate+'|'+state.dayType+'|'+ex]=true;state.focusNote=ex;render();});});
@@ -1219,11 +1223,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if(isNaN(r)||r<=0){rI.focus();return;}
         var exN=btn.getAttribute('data-add-exercise');state.editing=null;
         var prevBest=bestWeight(exN);
-        var stype=state.setType[exN]||'normal';
+        var stype=isBB()?(state.setType[exN]||'normal'):'normal';
         addSet(state.logDate,state.dayType,exN,w,r,stype);
         if(stype!=='drop')delete state.setType[exN];
-        if(btn.getAttribute('data-ss')==='1'){showToast('Superset: go straight to the next exercise');}else startRest();
-        if(prevBest!==null&&w>prevBest){showNudge('\uD83C\uDFC6 New PR \u00b7 '+exN+' \u00b7 '+N(w)+state.config.unit,'pr',3800);try{haptic();}catch(_){}}
+        if(isBB()&&btn.getAttribute('data-ss')==='1'){showToast('Superset: go straight to the next exercise');}else startRest();
+        if(isBB()&&prevBest!==null&&w>prevBest){showNudge('\uD83C\uDFC6 New PR \u00b7 '+exN+' \u00b7 '+N(w)+state.config.unit,'pr',3800);try{haptic();}catch(_){}}
         render();
       });
     });
@@ -1490,16 +1494,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function muscleOptions(cur){return '<option value="">Muscle group&hellip;</option>'+MUSCLES.map(function(m){return '<option'+(m===cur?' selected':'')+'>'+m+'</option>';}).join('');}
 
   function exItemHtml(dt,item){
-    var key=dt+'::'+item.name;var open=state.editEx===key;
+    var key=dt+'::'+item.name;var open=state.editEx===key&&isBB();
     var tags='';
     if(item.muscle)tags+='<span class="tag">'+esc(item.muscle)+'</span>';
-    (item.subs||[]).forEach(function(sn){tags+='<span class="tag sub">'+esc(sn)+'</span>';});
-    if(item.failure)tags+='<span class="tag opt">To failure</span>';else if(item.repMin||item.repMax){var rq=repRange(item);tags+='<span class="tag opt">'+rq.lo+'\u2013'+rq.hi+' reps</span>';}
-    if(item.ss)tags+='<span class="tag opt">Superset</span>';
-    if(!tags)tags='<span class="tag add">+ muscle tags</span>';
+    if(isBB())(item.subs||[]).forEach(function(sn){tags+='<span class="tag sub">'+esc(sn)+'</span>';});
+    if(!isBB()){}else if(item.failure)tags+='<span class="tag opt">To failure</span>';else if(item.repMin||item.repMax){var rq=repRange(item);tags+='<span class="tag opt">'+rq.lo+'\u2013'+rq.hi+' reps</span>';}
+    if(isBB()&&item.ss)tags+='<span class="tag opt">Superset</span>';
+    if(!tags&&isBB())tags='<span class="tag add">+ muscle tags</span>';
     var h='<div class="ex-item'+(open?' open':'')+'" data-ex-name="'+escA(item.name)+'"><div class="ex-edit-row">'+
       '<button class="drag-handle" data-drag type="button" aria-label="Drag to reorder">'+GRIP+'</button>'+
-      '<button class="ex-edit-info" type="button" data-edit-ex="'+escA(key)+'" aria-expanded="'+(open?'true':'false')+'"><span class="nm">'+esc(item.name)+'</span><span class="ex-tags">'+tags+'</span>'+(item.note?'<span class="ex-note-prev">'+esc(item.note)+'</span>':'')+'</button>'+
+      '<button class="ex-edit-info" type="button" data-edit-ex="'+escA(key)+'" aria-expanded="'+(open?'true':'false')+'"><span class="nm">'+esc(item.name)+'</span><span class="ex-tags">'+tags+'</span>'+((item.note&&isBB())?'<span class="ex-note-prev">'+esc(item.note)+'</span>':'')+'</button>'+
       '<div class="set-stepper"><button type="button" data-set-key="'+escA(key)+'" data-set-dir="-1" aria-label="Fewer sets">&minus;</button><span class="val">'+(item.sets||0)+'<small> sets</small></span><button type="button" data-set-key="'+escA(key)+'" data-set-dir="1" aria-label="More sets">+</button></div>'+
       '<button class="rm" type="button" data-rm-key="'+escA(key)+'" aria-label="Remove exercise">&times;</button></div>';
     if(open){
@@ -1521,7 +1525,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var main=document.getElementById('mainContent');
     var sch=state.config.schedule||{};
     var sp=state.config.savedPlans||[];var undo=LS.get('ironlog_plan_undo');
-    var html='';
+    var html='';var __h0=html;
     if(undo)html+='<button type="button" class="prog-undo" data-plan-undo="1">Undo last plan change</button>';
     html+='<div class="section-label">Saved plans</div><div class="settings-group"><div class="sp-save"><input type="text" id="spName" maxlength="40" placeholder="Name this plan, e.g. Cut 2027" autocomplete="off"><button type="button" data-sp-save="1">Save current plan</button></div>';
     if(sp.length){html+='<div style="margin-top:6px;">'+sp.map(function(x){var armL=state.armed['sp-load:'+x.id],armD=state.armed['sp-del:'+x.id];return '<div class="saved-plan"><div class="sp-name">'+esc(x.name)+'<span class="sp-meta">'+x.dayTypes.length+' day'+(x.dayTypes.length===1?'':'s')+' &middot; '+Object.keys(x.schedule||{}).filter(function(w){return x.schedule[w];}).length+' training days / week</span></div><div class="sp-actions"><button type="button" class="primary'+(armL?' armed':'')+'" data-sp-load="'+x.id+'">'+(armL?'Replace?':'Load')+'</button><button type="button" class="'+(armD?'armed':'')+'" data-sp-del="'+x.id+'" aria-label="Delete saved plan">'+(armD?'Sure?':ico('trash'))+'</button></div></div>';}).join('')+'</div>';}
@@ -1529,6 +1533,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html+='</div>';
     var hs=state.config.planHistory||[];
     if(hs.length){html+='<div class="section-label">Last used</div><div class="settings-group">'+hs.map(function(x,i){var armH=state.armed['hist:'+x.id];return '<div class="saved-plan"><div class="sp-name">'+esc(x.name)+'<span class="sp-meta">'+(i===0?'Active now &middot; changed to it '+histDate(x.ts):'Changed away from it '+histDate(x.ts))+'</span></div><div class="sp-actions">'+(i===0?'':'<button type="button" class="primary'+(armH?' armed':'')+'" data-hist-load="'+x.id+'">'+(armH?'Replace?':'Load')+'</button>')+'</div></div>';}).join('')+'</div>';}
+    if(!isBB())html=__h0;
     html+='<div class="plan-top"><div class="plan-sec"><div class="section-label">Weekly schedule</div><div class="settings-group">';
     WEEKDAYS.forEach(function(w){
       var cur=sch[w]||'';
@@ -1539,7 +1544,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html+='</div></div>';
 
     var cpp=state.phasePick||phaseOn(todayKey())||PHASES[0];
-    html+='<div class="plan-sec"><div class="section-label">Training phase</div><div class="settings-group">';
+    html+='<div class="plan-sec bb-only"><div class="section-label">Training phase</div><div class="settings-group">';
     html+='<div class="phase-seg" style="margin-top:0;margin-bottom:10px;">'+PHASES.map(function(p){return '<button class="phase-btn'+(cpp===p?' active':'')+'" data-phase-pick="'+p+'" data-phase="'+p+'">'+phaseLabel(p)+'</button>';}).join('')+'</div>';
     var phlist=(state.config.phases||[]).slice().sort(function(a,b){return a.date<b.date?1:-1;});
     if(phlist.length){phlist.forEach(function(p){html+='<div class="sched-row"><span class="sched-day"><span class="phase-pill" data-phase="'+esc(p.phase)+'" style="margin-right:8px;">'+esc(phaseLabel(p.phase))+'</span>from '+prettyDate(p.date)+'</span><button class="rm" data-rm-phase-date="'+p.date+'" aria-label="Remove">&times;</button></div>';});}
@@ -1547,8 +1552,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html+='<div class="phase-add"><input type="date" class="add-ex-name phase-date" id="phaseDate" value="'+(state.phaseDate||todayKey())+'" max="'+todayKey()+'" aria-label="Phase start date"><button id="addPhaseBtn">Add '+esc(phaseLabel(cpp))+'</button></div>';
     html+='</div></div></div>';
 
-    html+='<div class="section-label">Weekly set targets <span style="text-transform:none;letter-spacing:0;color:var(--muted-2);">&mdash; shown on Progress</span></div><div class="settings-group target-grid">'+MUSCLES.map(function(m){return '<div class="sched-row"><span class="sched-day">'+m+'</span><div class="set-stepper"><button type="button" data-wt="'+m+'" data-dir="-1" aria-label="Fewer">&minus;</button><span class="val">'+weeklyTarget(m)+'<small> sets</small></span><button type="button" data-wt="'+m+'" data-dir="1" aria-label="More">+</button></div></div>';}).join('')+'</div>';
-    html+='<div class="section-label">Your split &mdash; drag <span class="grip-inline">'+GRIP+'</span> to reorder &middot; tap an exercise to edit</div><div class="plan-split">';
+    html+='<div class="section-label bb-only">Weekly set targets <span style="text-transform:none;letter-spacing:0;color:var(--muted-2);">&mdash; shown on Progress</span></div><div class="settings-group target-grid bb-only">'+MUSCLES.map(function(m){return '<div class="sched-row"><span class="sched-day">'+m+'</span><div class="set-stepper"><button type="button" data-wt="'+m+'" data-dir="-1" aria-label="Fewer">&minus;</button><span class="val">'+weeklyTarget(m)+'<small> sets</small></span><button type="button" data-wt="'+m+'" data-dir="1" aria-label="More">+</button></div></div>';}).join('')+'</div>';
+    html+='<div class="section-label">Your split &mdash; drag <span class="grip-inline">'+GRIP+'</span> to reorder'+(isBB()?' &middot; tap an exercise to edit':'')+'</div><div class="plan-split">';
     state.config.dayTypes.forEach(function(dt){
       var list=exList(dt);var totalSets=list.reduce(function(a,b){return a+(b.sets||0);},0);
       var ne=state.newEx[dt]||(state.newEx[dt]={name:'',muscle:'',subs:[]});
@@ -1560,7 +1565,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(!list.length)html+='<p style="color:var(--muted);font-size:13px;margin:4px 0 0;">No exercises yet.</p>';
       html+='<div class="add-ex-wrap"><input type="text" class="add-ex-name" placeholder="Add exercise" data-new-name="'+escA(dt)+'" value="'+escA(ne.name)+'">'+
         '<div class="add-ex-row2"><select class="add-ex-muscle" data-new-muscle="'+escA(dt)+'">'+muscleOptions(ne.muscle)+'</select><button type="button" data-new-add="'+escA(dt)+'">Add</button></div>'+
-        (ne.muscle?'<div class="panel-lbl">Subcategories (optional) &mdash; pick several if you want</div><div class="sub-chips">'+chipBtns(ne.muscle,ne.subs,'data-new-sub="'+escA(dt)+'"')+'</div>':'')+
+        (ne.muscle&&isBB()?'<div class="panel-lbl">Subcategories (optional) &mdash; pick several if you want</div><div class="sub-chips">'+chipBtns(ne.muscle,ne.subs,'data-new-sub="'+escA(dt)+'"')+'</div>':'')+
         '</div></div>';
     });
     html+='</div>';
@@ -1657,20 +1662,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function renderSettingsView(){
     var main=document.getElementById('mainContent');var off=!prefs.timerOn;
     var html='<div class="settings-grid">';
-    html+='<div class="set-sec"><div class="section-label">Appearance</div><div class="settings-group">'+segHtml('data-theme-pick',[['auto',ico('auto')+'Auto'],['light',ico('sun')+'Light'],['dark',ico('moon')+'Dark']],prefs.theme)+'<div class="data-hint" style="margin:10px 0 4px;">Auto follows your iPhone&rsquo;s appearance setting, including its automatic day/night schedule.</div><div class="panel-lbl" style="margin-top:12px;">Style</div>'+switchRow('Liquid Glass','glass','Translucent, blurred surfaces')+'<div class="glass-row'+(prefs.glass?'':' dim')+'"><span class="lbl">Intensity</span><input type="range" id="glassRange" min="0" max="100" step="5" value="'+prefs.glassPct+'"><span class="glass-val" id="glassVal">'+prefs.glassPct+'%</span></div></div></div>';
+    html+='<div class="set-sec"><div class="section-label">Mode</div><div class="settings-group">'+switchRow('Bodybuilder mode','bb','Off: simple day tracking and templates. On: the full app &mdash; progress charts, phases, notes, supersets, drop sets and more.')+'</div></div>';
+    html+='<div class="set-sec"><div class="section-label">Appearance</div><div class="settings-group">'+segHtml('data-theme-pick',[['auto',ico('auto')+'Auto'],['light',ico('sun')+'Light'],['dark',ico('moon')+'Dark']],prefs.theme)+'<div class="data-hint" style="margin:10px 0 4px;">Auto follows your iPhone&rsquo;s appearance setting, including its automatic day/night schedule.</div><div class="bb-only"><div class="panel-lbl" style="margin-top:12px;">Style</div>'+switchRow('Liquid Glass','glass','Translucent, blurred surfaces')+'<div class="glass-row'+(prefs.glass?'':' dim')+'"><span class="lbl">Intensity</span><input type="range" id="glassRange" min="0" max="100" step="5" value="'+prefs.glassPct+'"><span class="glass-val" id="glassVal">'+prefs.glassPct+'%</span></div></div></div></div>';
     html+='<div class="set-sec"><div class="section-label">Rest timer</div><div class="settings-group">'+
       switchRow('Rest timer','timerOn','Starts after every set you log')+
       '<div class="stepper-row'+(off?' dim':'')+'" style="padding:10px 0;border-bottom:1px solid var(--line);"><span class="lbl">Default rest between sets</span><div class="set-stepper"><button id="restMinus" aria-label="Less rest">&minus;</button><span class="val" id="restVal">'+state.config.restSeconds+'<small>s</small></span><button id="restPlus" aria-label="More rest">+</button></div></div>'+
-      switchRow('Sound','sound','Three short beeps when rest is over',off)+
+      '<div class="bb-only">'+switchRow('Sound','sound','Three short beeps when rest is over',off)+
       switchRow('Vibration','vibrate','iPhone only allows this in some cases &mdash; use Test to check',off)+
-      '<button class="data-btn" id="testAlertBtn" style="margin:10px 0 0;"'+(off?' disabled':'')+'>Test alert</button>'+
+      '<button class="data-btn" id="testAlertBtn" style="margin:10px 0 0;"'+(off?' disabled':'')+'>Test alert</button></div>'+
       '</div></div>';
-    html+='<div class="set-sec"><div class="section-label">Workout tools</div><div class="settings-group">'+
+    html+='<div class="set-sec bb-only"><div class="section-label">Workout tools</div><div class="settings-group">'+
       switchRow('Keep screen on','wakeLock','While you are on the Log screen')+
       '<div class="stepper-row" style="padding:10px 0;"><span class="lbl">Rep range for progression hints</span><div class="set-stepper"><button id="rmMinus" aria-label="Lower min">&minus;</button><span class="val">'+prefs.repMin+'&ndash;'+prefs.repMax+'</span><button id="rmPlus" aria-label="Raise max">+</button></div></div>'+
       '<div class="data-hint">The &ldquo;Next try&rdquo; hint only shows while your last session was below the top of this range.</div></div></div>';
     html+='<div class="set-sec"><div class="section-label">Units &amp; numbers</div><div class="settings-group">'+segHtml('data-unit',[['kg','kg'],['lb','lb']],state.config.unit)+
-      '<div class="panel-lbl" style="margin-top:12px;">Decimal mark &mdash; you can always type either</div>'+segHtml('data-decimal',[['auto','Auto'],['comma','45,5'],['point','45.5']],prefs.decimal)+'</div></div>';
+      '<div class="bb-only"><div class="panel-lbl" style="margin-top:12px;">Decimal mark &mdash; you can always type either</div>'+segHtml('data-decimal',[['auto','Auto'],['comma','45,5'],['point','45.5']],prefs.decimal)+'</div></div></div>';
     html+='<div class="set-sec"><div class="section-label">Cloud sync</div><div class="settings-group"><div class="sync-status" id="syncStatus">'+cloudStatusText()+'</div>';
     if(cloud.enabled&&cloud.user){html+='<button class="data-btn" id="signOutBtn">Sign out</button>';}
     else if(cloud.enabled){html+='<button class="data-btn accent" id="connectBtn">Connect &amp; sync</button>';}
@@ -1691,7 +1697,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     main.querySelectorAll('[data-theme-pick]').forEach(function(b){b.addEventListener('click',function(){prefs.theme=b.getAttribute('data-theme-pick');savePrefs();applyTheme();render();});});
     main.querySelectorAll('[data-decimal]').forEach(function(b){b.addEventListener('click',function(){prefs.decimal=b.getAttribute('data-decimal');savePrefs();render();});});
-    main.querySelectorAll('[data-pref]').forEach(function(c){c.addEventListener('change',function(){prefs[c.getAttribute('data-pref')]=c.checked;savePrefs();if(c.getAttribute('data-pref')==='sound'&&c.checked)ensureAudio();applyGlass();render();});});
+    main.querySelectorAll('[data-pref]').forEach(function(c){c.addEventListener('change',function(){prefs[c.getAttribute('data-pref')]=c.checked;savePrefs();if(c.getAttribute('data-pref')==='sound'&&c.checked)ensureAudio();applyGlass();applyMode();render();});});
     var rmM=document.getElementById('rmMinus'),rmP=document.getElementById('rmPlus');
     if(rmM)rmM.addEventListener('click',function(){if(prefs.repMax>prefs.repMin+1)prefs.repMax--;else if(prefs.repMin>1){prefs.repMin--;prefs.repMax--;}savePrefs();render();});
     if(rmP)rmP.addEventListener('click',function(){prefs.repMax=Math.min(30,prefs.repMax+1);savePrefs();render();});
@@ -2119,12 +2125,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     return fitTime(out,tm);
   }
-  function estMin(list){var m=5;list.forEach(function(it,i){var pr=it.ss||(i>0&&list[i-1].ss);m+=it.sets*(pr?1.9:3);});return Math.round(m);}
+  function estMin(list){var m=5;list.forEach(function(it,i){var pr=isBB()&&(it.ss||(i>0&&list[i-1].ss));m+=it.sets*(pr?1.9:3);});return Math.round(m);}
   function fitTime(list,tm){
     if(!tm||tm>=60||estMin(list)<=tm)return list;
     var cap=tm<=30?2:3;
     list=JSON.parse(JSON.stringify(list));
-    function pair(){list.forEach(function(it){delete it.ss;});for(var i=0;i+1<list.length;i++){if(list[i].muscle!==list[i+1].muscle){list[i].ss=true;i++;}}}
+    function pair(){list.forEach(function(it){delete it.ss;});if(!isBB())return;for(var i=0;i+1<list.length;i++){if(list[i].muscle!==list[i+1].muscle){list[i].ss=true;i++;}}}
     pair();if(estMin(list)<=tm)return list;
     list.forEach(function(o,i){o.sets=Math.min(o.sets,i===0?(tm<=30?3:4):cap);});
     while(estMin(list)>tm&&list.length>3){list.pop();pair();}
@@ -2206,26 +2212,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 
   /* ---------- app tour ---------- */
-  var TOUR=[
+  var TOUR_ALL=[
     {v:'log',t:null,h:'Welcome to IronLog',b:'A quick tour of the app, about a minute. Tap Next to go step by step, or Skip any time.'},
     {v:'log',t:'#menuBtn',h:'Menu',b:'Opens every page. The name of the page you are on is always shown right under these three lines.'},
-    {v:'log',t:'#sideNav .side-pill',h:'Quick switch',b:'The same pages as icons: Log, My plan, Templates, Progress, History and Settings. Tap one to jump there.'},
-    {v:'log',t:'#dayControls',h:'Today’s workout',b:'Pick the training day, your phase (cut, bulk or maintain) and the date. It follows your weekly plan automatically.'},
+    {v:'log',t:'#sideNav .side-pill',h:'Quick switch',b:'The same pages as icons: Log, My plan, Templates, Progress, History and Settings. Tap one to jump there.',n:'The same pages as icons: Log, My plan, Templates, History and Settings. Tap one to jump there.'},
+    {v:'log',t:'#dayControls',h:'Today’s workout',b:'Pick the training day, your phase (cut, bulk or maintain) and the date. It follows your weekly plan automatically.',n:'Pick the training day and the date. It follows your weekly plan automatically.'},
     {v:'log',t:'.loader-row',h:'Today’s totals',b:'Sets done and total kg moved for this workout. Only shown on the Log page.'},
     {v:'log',t:'#mainContent .exercise-card .weight-input',h:'Weight and reps',b:'Drag up or down on a box to change it like a wheel (0.5 kg steps for weight), or tap to type.'},
-    {v:'log',t:'#mainContent .exercise-card [data-add-exercise]',h:'Add the set',b:'Logs the set and starts the rest timer. If the exercise is in a superset, it tells you to go straight to the next one instead.'},
-    {v:'log',t:'#mainContent .exercise-card .prog-btns',h:'Note, swap and set type',b:'Write a note, swap to another exercise for today only, or mark a set as a drop set or to failure.'},
-    {v:'exercises',t:'#mainContent [data-edit-ex]',h:'My plan',b:'Your training days and exercises. Tap an exercise to set its rep range, reps to failure or a superset. Hold and drag to reorder.'},
+    {v:'log',t:'#mainContent .exercise-card [data-add-exercise]',h:'Add the set',b:'Logs the set and starts the rest timer. If the exercise is in a superset, it tells you to go straight to the next one instead.',n:'Logs the set and starts the rest timer.'},
+    {v:'log',t:'#mainContent .exercise-card .prog-btns',bb:1,h:'Note, swap and set type',b:'Write a note, swap to another exercise for today only, or mark a set as a drop set or to failure.'},
+    {v:'exercises',t:'#mainContent [data-edit-ex]',h:'My plan',b:'Your training days and exercises. Tap an exercise to set its rep range, reps to failure or a superset. Hold and drag to reorder.',n:'Your training days and exercises. Add or remove exercises, change the number of sets and hold and drag to reorder.'},
     {v:'programs',t:'#mainContent .settings-group',h:'Templates',b:'Pick days per week, time per workout, equipment and level. Then use a ready-made plan or build your own.'},
-    {v:'progress',t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, your bodyweight log and trend, sets per muscle against your weekly target, and a chart for every exercise.'},
+    {v:'progress',bb:1,t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, your bodyweight log and trend, sets per muscle against your weekly target, and a chart for every exercise.'},
     {v:'history',t:null,h:'History',b:'Every past workout. Open a session to see its sets, or swipe to delete one.'},
-    {v:'settings',t:null,h:'Settings',b:'Units, rest timer and sound, theme, cloud sync and backups.'},
+    {v:'settings',t:null,h:'Settings',b:'Units, rest timer and sound, theme, cloud sync and backups.',n:'Units, rest timer, theme, cloud sync and backups. Switch on Bodybuilder mode at the top for the full app.'},
     {v:'log',t:'#tourBtn',h:'That’s it',b:'Tap this button any time to see the tour again. Have a good session!'}
   ];
+  var TOUR=[];
+  function tourBuild(){TOUR=TOUR_ALL.filter(function(s){return isBB()||!s.bb;}).map(function(s){return isBB()||!s.n?s:{v:s.v,t:s.t,h:s.h,b:s.n};});}
   var tour=null;
   function tourEl(sel){if(!sel)return null;var el=document.querySelector(sel);if(!el)return null;var r=el.getBoundingClientRect();if(!r.width&&!r.height)return null;return el;}
   function tourStart(){
-    if(tour)return;gClose&&gClose();
+    if(tour)return;tourBuild();gClose&&gClose();
     var lay=document.createElement('div');lay.className='tour-layer';lay.innerHTML='<div class="tour-hole none"></div><div class="tour-pulse"></div><div class="tour-card" data-pos="mid" role="dialog" aria-live="polite"><div class="tour-arrow"></div><h4></h4><p></p><div class="tour-foot"><div class="tour-dots"></div><button type="button" class="skip" data-t="skip">Skip</button><button type="button" data-t="back">Back</button><button type="button" class="go" data-t="next">Next</button></div></div>';
     document.body.appendChild(lay);document.body.classList.add('tour-on');
     tour={i:0,lay:lay,prevView:state.view};
@@ -2284,7 +2292,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false);});
 
   /* ---------- init ---------- */
-  loadPrefs();applyTheme();applyGlass();
+  loadPrefs();applyTheme();applyGlass();applyMode();
   loadAll();
   render();
   wireAuthOverlay();
