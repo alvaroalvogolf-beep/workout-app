@@ -2273,7 +2273,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- app tour ---------- */
   var TOUR_ALL=[
-    {v:'log',t:null,h:'Welcome to IronLog',b:'A quick tour of the app, about a minute. Tap Next to go step by step, or Skip any time.'},
+    {v:'log',t:null,h:'Welcome to IronLog',b:'A quick tour of the app, about a minute. Tap Next to go step by step, or Skip any time.',n:'A quick tour of the app, about a minute. Tap Next to go step by step, or Skip any time. You are in Normal mode, the simple version; the tour shows how to switch to the full Bodybuilder mode.'},
     {v:'log',t:'#menuBtn',h:'Menu',b:'Opens every page. The name of the page you are on is always shown right under these three lines.'},
     {v:'log',t:'#sideNav .side-pill',h:'Quick switch',b:'The same pages as icons: Log, My plan, Templates, Progress, History and Settings. Tap one to jump there.',n:'The same pages as icons: Log, My plan, Templates, History and Settings. Tap one to jump there.'},
     {v:'log',t:'#dayControls',h:'Today’s workout',b:'Pick the training day, your phase (cut, bulk or maintain) and the date. It follows your weekly plan automatically.',n:'Pick the training day and the date. It follows your weekly plan automatically.'},
@@ -2285,7 +2285,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     {v:'programs',t:'#mainContent .settings-group',h:'Templates',b:'Pick days per week, time per workout, equipment and level. Then use a ready-made plan or build your own.'},
     {v:'progress',bb:1,t:'#mainContent .section-label',h:'Progress',b:'Sessions, streak and volume, your bodyweight log and trend, a calorie (TDEE) calculator, sets per muscle against your weekly target, and a chart for every exercise.'},
     {v:'history',t:null,h:'History',b:'Every past workout. Open a session to see its sets, or swipe to delete one.'},
-    {v:'settings',t:null,h:'Settings',b:'Units, rest timer and sound, theme, cloud sync and backups.',n:'Units, rest timer, theme, cloud sync and backups. Switch on Bodybuilder mode at the top for the full app.'},
+    {v:'settings',t:'#mainContent .set-sec',h:'Normal or Bodybuilder mode',b:'This switch changes how much the app shows. Bodybuilder mode (on) is the full app: Progress with charts, bodyweight and a calorie calculator, training phases, notes, swaps, drop sets, supersets, rep ranges and more. Normal mode (off) keeps it simple: day tracking, My plan and Templates. Switching never deletes your data.',n:'This switch changes how much the app shows. You are in Normal mode: day tracking, My plan and Templates. Turn Bodybuilder mode on for the full app: Progress with charts, bodyweight and a calorie calculator, training phases, notes, swaps, drop sets, supersets, rep ranges and more. Switching never deletes your data.'},
+    {v:'settings',t:null,h:'Settings',b:'Units, rest timer and sound, theme, cloud sync and backups.',n:'Units, rest timer, theme, cloud sync and backups.'},
     {v:'log',t:'#tourBtn',h:'That’s it',b:'Tap this button any time to see the tour again. Have a good session!'}
   ];
   var TOUR=[];
