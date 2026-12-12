@@ -1542,7 +1542,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDemo();});
 
   /* ---------- body measurements ---------- */
-  var MEAS_PARTS=[['neck','Neck'],['shoulders','Shoulders'],['chest','Chest'],['biceps','Biceps'],['forearm','Forearm'],['waist','Waist'],['hips','Hips'],['thigh','Thigh'],['calf','Calf']];
+  var MEAS_PARTS=[['shoulders','Shoulders'],['chest','Chest'],['biceps','Biceps'],['waist','Waist'],['hips','Hips'],['thigh','Thigh'],['calf','Calf']];
   var MEAS_CUES={
     neck:['Stand tall and look straight ahead.','Wrap the tape just below the Adam’s apple.','Keep it level all the way round; don’t tense your neck.'],
     shoulders:['Stand relaxed with your arms at your sides.','Wrap the tape around the widest point of your shoulders.','Keep the tape level and breathe normally.'],
@@ -1565,7 +1565,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<svg class="meas-spark" viewBox="0 0 60 18" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="var(--steel)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   }
   function measSection(){
-    var u=measUnit(),tk=todayKey();var sel=state.measPart||'waist';state.measPart=sel;
+    var u=measUnit(),tk=todayKey();var sel=state.measPart||'waist';if(!MEAS_PARTS.some(function(p){return p[0]===sel;}))sel='waist';state.measPart=sel;
     var out='<div class="section-label">Measurements</div><div class="settings-group">';
     out+='<p class="phase-hint" style="margin:0 0 10px;">Tap a body part to see its chart and add a measurement.</p><div class="meas-grid">';
     MEAS_PARTS.forEach(function(p){var L=measList(p[0]);var cur=L.length?N(measShow(L[L.length-1].cm))+' '+u:'–';
